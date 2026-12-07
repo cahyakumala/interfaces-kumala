@@ -1,527 +1,413 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Soft Space — A little sensory reset</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+  <meta name="theme-color" content="#f7f5f2">
+  <meta name="description" content="Soft Space is a little interactive sensory sanctuary for moments when your mind needs a pause.">
 
-:root {
-  --bg: #f7f5f0;
-  --ink: #343b4b;
-  --muted: #9295a3;
-  --lavender: #dcd7ff;
-  --blue: #c9e5f7;
-  --pink: #f8d6e4;
-  --green: #d9edda;
-}
+  <title>Soft Space — A Sensory Sanctuary</title>
 
-* {
-  box-sizing: border-box;
-}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: 'DM Sans', sans-serif;
-  overflow-x: hidden;
-}
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-button {
-  font: inherit;
-  cursor: pointer;
-  border: none;
-}
-
-.page {
-  max-width: 1100px;
-  margin: auto;
-  padding: 28px 24px 50px;
-}
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 65px;
-}
-
-.logo {
-  font-family: 'Manrope', sans-serif;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -1px;
-}
-
-.logo span {
-  color: #a49bd9;
-}
-
-.header-note {
-  font-size: 12px;
-  color: var(--muted);
-  letter-spacing: 1px;
-}
-
-.hero {
-  text-align: center;
-  margin-bottom: 45px;
-}
-
-.eyebrow {
-  color: #a49bd9;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-}
-
-h1 {
-  font-family: 'Manrope', sans-serif;
-  font-size: clamp(38px, 6vw, 65px);
-  line-height: 1.1;
-  letter-spacing: -3px;
-  margin: 16px 0;
-  font-weight: 700;
-}
-
-.hero p {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.7;
-  max-width: 420px;
-  margin: auto;
-}
-
-.modes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  margin-bottom: 35px;
-}
-
-.mode-card {
-  border-radius: 25px;
-  padding: 25px;
-  min-height: 220px;
-  text-align: left;
-  transition: transform .3s, box-shadow .3s;
-  position: relative;
-  overflow: hidden;
-}
-
-.mode-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 15px 35px #3333330d;
-}
-
-.mode-card.focus {
-  background: #e4e0ff;
-}
-
-.mode-card.breathe {
-  background: #dceefa;
-}
-
-.mode-card.ground {
-  background: #f9e1eb;
-}
-
-.mode-number {
-  font-size: 11px;
-  color: #85879a;
-  letter-spacing: 2px;
-}
-
-.mode-card h2 {
-  font-family: 'Manrope', sans-serif;
-  font-size: 25px;
-  margin: 28px 0 8px;
-  letter-spacing: -1px;
-}
-
-.mode-card p {
-  font-size: 13px;
-  color: #777d8d;
-  line-height: 1.6;
-  max-width: 210px;
-}
-
-.mode-icon {
-  position: absolute;
-  right: 22px;
-  top: 22px;
-  font-size: 25px;
-}
-
-.mode-card button {
-  background: #ffffff80;
-  border-radius: 30px;
-  padding: 10px 18px;
-  font-size: 12px;
-  color: var(--ink);
-  margin-top: 12px;
-}
-
-.play-area {
-  background: #fffdf9;
-  border: 1px solid #eeece6;
-  border-radius: 30px;
-  min-height: 370px;
-  padding: 30px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.play-area h2 {
-  font-family: 'Manrope', sans-serif;
-  font-size: 25px;
-  margin: 0 0 10px;
-  letter-spacing: -1px;
-}
-
-.play-area p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.stage {
-  width: 100%;
-  min-height: 220px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-.orb {
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #c9bfff 45%, #aaa0ed);
-  box-shadow: 0 20px 40px #b7acec55;
-  transition: transform .2s ease;
-  animation: float 4s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
-}
-
-.breath-circle {
-  width: 115px;
-  height: 115px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #b9ddf5 55%, #8fc5e9);
-  box-shadow: 0 15px 40px #9ec9e655;
-  animation: breathe 8s ease-in-out infinite;
-}
-
-@keyframes breathe {
-  0%, 100% { transform: scale(.75); }
-  50% { transform: scale(1.25); }
-}
-
-.squishy {
-  width: 150px;
-  height: 150px;
-  border-radius: 43% 57% 58% 42% / 46% 43% 57% 54%;
-  background: radial-gradient(circle at 35% 25%, #fff8fc, #f7b8d4 45%, #e98db7 85%);
-  box-shadow: inset -12px -15px 25px #d77eaa40,
-              0 20px 35px #e9a6c855;
-  cursor: grab;
-  transition: border-radius .25s, transform .2s;
-  animation: jelly 5s ease-in-out infinite;
-  touch-action: none;
-}
-
-.squishy:active {
-  cursor: grabbing;
-}
-
-@keyframes jelly {
-  0%, 100% { border-radius: 43% 57% 58% 42% / 46% 43% 57% 54%; }
-  50% { border-radius: 55% 45% 42% 58% / 55% 58% 42% 45%; }
-}
-
-.squishy.pressed {
-  transform: scaleX(1.18) scaleY(.78);
-  border-radius: 50%;
-}
-
-.squishy.pressed::after {
-  content: '';
-  position: absolute;
-}
-
-.controls {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 15px;
-}
-
-.control-btn {
-  padding: 12px 20px;
-  border-radius: 30px;
-  background: #f0eef8;
-  color: #77718f;
-  font-size: 12px;
-  transition: background .2s;
-}
-
-.control-btn:hover {
-  background: #e3def8;
-}
-
-.reset-btn {
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 18px;
-}
-
-footer {
-  text-align: center;
-  margin-top: 35px;
-  color: #a2a1a8;
-  font-size: 11px;
-  letter-spacing: .5px;
-}
-
-.hidden {
-  display: none !important;
-}
-
-@media (max-width: 700px) {
-  .page {
-    padding: 22px 16px 35px;
-  }
-
-  header {
-    margin-bottom: 45px;
-  }
-
-  .header-note {
-    display: none;
-  }
-
-  .modes {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .mode-card {
-    min-height: 175px;
-  }
-
-  .mode-card h2 {
-    margin-top: 18px;
-  }
-
-  .play-area {
-    min-height: 350px;
-    padding: 20px;
-  }
-
-  h1 {
-    letter-spacing: -2px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
-  }
-}
-</style>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-<div class="page">
 
-<header>
-  <div class="logo">soft<span>.</span>space</div>
-  <div class="header-note">A LITTLE PLACE TO PAUSE</div>
-</header>
+<!-- MOBILE MENU BUTTON -->
+<button class="mobile-menu" id="mobileMenu" aria-label="Open navigation" aria-expanded="false">
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
 
-<section class="hero">
-  <div class="eyebrow">your sensory reset</div>
-  <h1>Take a little<br>space.</h1>
-  <p>No pressure. No rush. Just a small moment to come back to yourself.</p>
-</section>
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
 
-<section class="modes">
+  <a href="#home" class="brand">
+    <span class="brand-symbol">s.</span>
+    <span>soft space</span>
+  </a>
 
-  <div class="mode-card focus">
-    <div class="mode-number">01 / FOCUS</div>
-    <div class="mode-icon">✦</div>
-    <h2>Focus</h2>
-    <p>Follow one little thing. Let everything else fade.</p>
-    <button onclick="openMode('focus')">Enter space ↗</button>
+  <div class="sidebar-label">YOUR LITTLE SPACE</div>
+
+  <nav class="side-nav" aria-label="Main navigation">
+
+    <a href="#home" class="nav-link active">
+      <span class="nav-icon">⌂</span>
+      <span>Home</span>
+    </a>
+
+    <a href="#explore" class="nav-link">
+      <span class="nav-icon">✳</span>
+      <span>Explore</span>
+    </a>
+
+    <a href="#experience" class="nav-link">
+      <span class="nav-icon">◉</span>
+      <span>My Space</span>
+    </a>
+
+    <a href="#about" class="nav-link">
+      <span class="nav-icon">♡</span>
+      <span>About</span>
+    </a>
+
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-cloud">☁</div>
+    <p>A gentle reminder</p>
+    <span>You don't have to do everything at once.</span>
   </div>
 
-  <div class="mode-card breathe">
-    <div class="mode-number">02 / BREATHE</div>
-    <div class="mode-icon">◯</div>
-    <h2>Breathe</h2>
-    <p>A gentle rhythm. Breathe in, breathe out.</p>
-    <button onclick="openMode('breathe')">Enter space ↗</button>
+  <div class="sidebar-credit">
+    KARTIKA KUMALA<br>
+    <span>CCT360 · 2026</span>
   </div>
 
-  <div class="mode-card ground">
-    <div class="mode-number">03 / GROUND</div>
-    <div class="mode-icon">♡</div>
-    <h2>Ground</h2>
-    <p>Squish, squeeze, and play with something soft.</p>
-    <button onclick="openMode('ground')">Enter space ↗</button>
-  </div>
+</aside>
 
-</section>
+<!-- MAIN CONTENT -->
+<main class="main-content">
 
-<section class="play-area" id="playArea">
-  <h2 id="stageTitle">Choose your little space</h2>
-  <p id="stageText">You can stay here for as long as you need.</p>
+  <!-- HOME / HERO -->
+  <section class="hero-section" id="home">
 
-  <div class="stage" id="stage">
-    <div style="font-size:48px; opacity:.35;">☁</div>
-  </div>
+    <div class="hero-topline">
+      <span>AN INTERACTIVE SENSORY SANCTUARY</span>
+      <span class="availability"><i></i> A SPACE TO PAUSE</span>
+    </div>
 
-  <div class="controls" id="controls"></div>
-  <button class="reset-btn" onclick="resetSpace()">↺ Back to the beginning</button>
-</section>
+    <div class="hero-content">
 
-<footer>
-  MADE FOR SLOW MOMENTS · YOU CAN LEAVE WHENEVER YOU'RE READY
-</footer>
+      <div class="hero-copy">
+        <p class="eyebrow">WELCOME TO YOUR LITTLE ESCAPE</p>
 
-</div>
+        <h1>
+          A softer place<br>
+          for a <span>busy mind.</span>
+        </h1>
 
-<script>
-const title = document.getElementById('stageTitle');
-const text = document.getElementById('stageText');
-const stage = document.getElementById('stage');
-const controls = document.getElementById('controls');
+        <p class="hero-description">
+          When everything feels a little too much,
+          take a moment to slow down. Explore, breathe,
+          and find your own rhythm.
+        </p>
 
-let currentMode = '';
+        <div class="hero-actions">
+          <a href="#explore" class="primary-button">
+            Find your space <span>↗</span>
+          </a>
 
-function openMode(mode) {
-  currentMode = mode;
-  stage.innerHTML = '';
-  controls.innerHTML = '';
+          <span class="hero-note">No pressure. No expectations.</span>
+        </div>
+      </div>
 
-  if (mode === 'focus') {
-    title.textContent = 'Just one little thing.';
-    text.textContent = 'Move your mouse gently and follow the glow.';
+      <div class="hero-art" aria-hidden="true">
 
-    const orb = document.createElement('div');
-    orb.className = 'orb';
-    stage.appendChild(orb);
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
 
-    stage.onpointermove = (e) => {
-      const rect = stage.getBoundingClientRect();
-      const x = (e.clientX - rect.left - rect.width / 2) * 0.12;
-      const y = (e.clientY - rect.top - rect.height / 2) * 0.12;
-      orb.style.transform = `translate(${x}px, ${y}px)`;
-    };
+        <div class="hero-blob">
+          <div class="blob-highlight"></div>
+          <span>take it<br>easy ♡</span>
+        </div>
 
-    stage.onpointerleave = () => {
-      orb.style.transform = '';
-    };
-  }
+        <div class="floating-star star-one">✳</div>
+        <div class="floating-star star-two">✦</div>
+        <div class="floating-dot dot-one"></div>
+        <div class="floating-dot dot-two"></div>
 
-  if (mode === 'breathe') {
-    title.textContent = 'Breathe at your own pace.';
-    text.textContent = 'Follow the circle if it feels comfortable.';
+        <div class="art-caption">
+          <span>01 / 03</span>
+          <span>A LITTLE MOMENT FOR YOU</span>
+        </div>
 
-    const circle = document.createElement('div');
-    circle.className = 'breath-circle';
-    stage.appendChild(circle);
+      </div>
 
-    const btn = document.createElement('button');
-    btn.className = 'control-btn';
-    btn.textContent = 'Pause breathing animation';
-    btn.onclick = () => {
-      circle.style.animationPlayState =
-        circle.style.animationPlayState === 'paused' ? 'running' : 'paused';
+    </div>
 
-      btn.textContent =
-        circle.style.animationPlayState === 'paused'
-        ? 'Resume breathing animation'
-        : 'Pause breathing animation';
-    };
-    controls.appendChild(btn);
-  }
+    <div class="hero-bottom">
+      <span>SCROLL TO EXPLORE</span>
+      <span class="scroll-arrow">↓</span>
+      <span>MADE FOR SLOW MOMENTS</span>
+    </div>
 
-  if (mode === 'ground') {
-    title.textContent = 'Squish it. Squeeze it.';
-    text.textContent = 'Press and hold the little jelly. Let go whenever.';
+  </section>
 
-    const jelly = document.createElement('div');
-    jelly.className = 'squishy';
-    jelly.style.position = 'relative';
-    stage.appendChild(jelly);
 
-    jelly.addEventListener('pointerdown', (e) => {
-      jelly.classList.add('pressed');
-      jelly.setPointerCapture(e.pointerId);
-    });
+  <!-- INTRODUCTION -->
+  <section class="intro-section reveal">
 
-    jelly.addEventListener('pointerup', () => {
-      jelly.classList.remove('pressed');
-    });
+    <div class="intro-number">01 — A LITTLE PAUSE</div>
 
-    jelly.addEventListener('pointercancel', () => {
-      jelly.classList.remove('pressed');
-    });
+    <div class="intro-content">
+      <h2>
+        Sometimes you don't<br>
+        need more stimulation.<br>
+        You need <em>less.</em>
+      </h2>
 
-    const colors = [
-      ['#fff8fc', '#f7b8d4', '#e98db7'],
-      ['#fff9ed', '#f6d28b', '#e9ad58'],
-      ['#f4fffd', '#a8e4d8', '#71c6b6'],
-      ['#f8f5ff', '#c9bfff', '#a296e8']
-    ];
+      <p>
+        Too many thoughts, too many tabs open,
+        too many things asking for your attention.
+        Soft Space is a small interactive corner
+        where you can pause without having to
+        accomplish anything.
+      </p>
+    </div>
 
-    const btn = document.createElement('button');
-    btn.className = 'control-btn';
-    btn.textContent = 'Change jelly color ✦';
-    let colorIndex = 0;
+    <div class="intro-decoration">♡</div>
 
-    btn.onclick = () => {
-      colorIndex = (colorIndex + 1) % colors.length;
-      const c = colors[colorIndex];
+  </section>
 
-      jelly.style.background =
-        `radial-gradient(circle at 35% 25%, ${c[0]}, ${c[1]} 45%, ${c[2]} 85%)`;
-    };
 
-    controls.appendChild(btn);
-  }
-}
+  <!-- EXPLORE MODES -->
+  <section class="explore-section" id="explore">
 
-function resetSpace() {
-  currentMode = '';
-  stage.onpointermove = null;
-  stage.onpointerleave = null;
-  stage.innerHTML = '<div style="font-size:48px; opacity:.35;">☁</div>';
-  controls.innerHTML = '';
-  title.textContent = 'Choose your little space';
-  text.textContent = 'You can stay here for as long as you need.';
-}
-</script>
+    <div class="section-top reveal">
+      <div>
+        <p class="eyebrow">02 — CHOOSE YOUR EXPERIENCE</p>
+        <h2>What do you need<br>right now?</h2>
+      </div>
+
+      <p class="section-description">
+        There is no right way to reset.
+        Just choose what feels comfortable.
+      </p>
+    </div>
+
+    <div class="mode-grid">
+
+      <!-- FOCUS -->
+      <article class="mode-card focus-card reveal">
+
+        <div class="card-top">
+          <span>01 / FOCUS</span>
+          <span class="card-symbol">✳</span>
+        </div>
+
+        <div class="card-art focus-art">
+          <div class="focus-mini-orb"></div>
+          <div class="mini-orbit"></div>
+        </div>
+
+        <div class="card-bottom">
+          <h3>Find your focus.</h3>
+          <p>
+            Give your attention one little place to land.
+          </p>
+          <button class="card-button" data-mode="focus">
+            Enter focus <span>↗</span>
+          </button>
+        </div>
+
+      </article>
+
+
+      <!-- BREATHE -->
+      <article class="mode-card breathe-card reveal">
+
+        <div class="card-top">
+          <span>02 / BREATHE</span>
+          <span class="card-symbol">○</span>
+        </div>
+
+        <div class="card-art breathe-art">
+          <div class="breathe-mini-orb"></div>
+          <div class="breathe-ripple"></div>
+        </div>
+
+        <div class="card-bottom">
+          <h3>Take a breath.</h3>
+          <p>
+            Follow a gentle rhythm and take your time.
+          </p>
+          <button class="card-button" data-mode="breathe">
+            Enter breathing <span>↗</span>
+          </button>
+        </div>
+
+      </article>
+
+
+      <!-- GROUND -->
+      <article class="mode-card ground-card reveal">
+
+        <div class="card-top">
+          <span>03 / GROUND</span>
+          <span class="card-symbol">♡</span>
+        </div>
+
+        <div class="card-art ground-art">
+          <div class="mini-jelly jelly-one"></div>
+          <div class="mini-jelly jelly-two"></div>
+          <div class="mini-jelly jelly-three"></div>
+        </div>
+
+        <div class="card-bottom">
+          <h3>Feel something soft.</h3>
+          <p>
+            Squish, squeeze, and explore little textures.
+          </p>
+          <button class="card-button" data-mode="ground">
+            Enter playground <span>↗</span>
+          </button>
+        </div>
+
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- INTERACTIVE EXPERIENCE -->
+  <section class="experience-section" id="experience">
+
+    <div class="experience-heading reveal">
+      <p class="eyebrow">03 — YOUR PERSONAL SPACE</p>
+      <h2>A moment, just for you.</h2>
+      <p>
+        Choose an experience above or explore one here.
+        You can pause or leave whenever you want.
+      </p>
+    </div>
+
+    <div class="experience-box" id="playArea">
+
+      <div class="experience-top">
+        <span class="experience-status">
+          <i></i> YOUR SPACE IS READY
+        </span>
+
+        <button class="reset-btn" id="resetSpace">
+          ↺ Reset space
+        </button>
+      </div>
+
+      <div class="experience-content">
+
+        <h3 id="stageTitle">Welcome to your little space.</h3>
+
+        <p id="stageText">
+          Select an activity above to begin your sensory reset.
+        </p>
+
+        <div class="stage" id="stage">
+          <div class="welcome-cloud">☁</div>
+        </div>
+
+        <div class="controls" id="controls"></div>
+
+      </div>
+
+      <div class="experience-bottom">
+        <span>TAKE YOUR TIME</span>
+        <span>THERE IS NO RUSH ♡</span>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ABOUT / DESIGN INTENTION -->
+  <section class="about-section reveal" id="about">
+
+    <div class="about-art">
+      <div class="about-circle circle-a"></div>
+      <div class="about-circle circle-b"></div>
+      <div class="about-circle circle-c"></div>
+      <div class="about-art-text">soft<br>is enough.</div>
+    </div>
+
+    <div class="about-copy">
+      <p class="eyebrow">04 — THE THOUGHT BEHIND IT</p>
+
+      <h2>
+        You deserve<br>
+        a little room<br>
+        to <em>just be.</em>
+      </h2>
+
+      <p>
+        Soft Space was created around a simple idea:
+        digital experiences don't always need to demand
+        our attention. Sometimes, an interface can offer
+        a moment of calm, playful exploration, and choice.
+      </p>
+
+      <p>
+        Whether you want to focus on one thing,
+        follow a breathing rhythm, or simply play
+        with something squishy, this space is yours.
+      </p>
+
+      <span class="about-signature">A little kindness, from Soft Space ♡</span>
+    </div>
+
+  </section>
+
+
+  <!-- FINAL REMINDER -->
+  <section class="closing-section reveal">
+
+    <span class="closing-star">✳</span>
+
+    <p class="eyebrow">A LITTLE NOTE BEFORE YOU GO</p>
+
+    <h2>
+      You don't have<br>
+      to figure it all out<br>
+      <em>right now.</em>
+    </h2>
+
+    <p>
+      One breath. One moment. One thing at a time.
+    </p>
+
+    <a href="#home" class="closing-button">
+      Back to your space ↑
+    </a>
+
+  </section>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+
+    <a href="#home" class="footer-logo">soft<span>.</span>space</a>
+
+    <p class="footer-message">
+      A little space to slow down, reset, and just be.
+    </p>
+
+    <div class="footer-divider"></div>
+
+    <div class="footer-bottom">
+      <span>© 2026 SOFT SPACE</span>
+
+      <span class="footer-author">
+        KARTIKA KUMALA
+        <span>CCT360 · INTERACTIVE SPACES</span>
+      </span>
+
+      <a href="#home">BACK TO TOP ↑</a>
+    </div>
+
+  </footer>
+
+</main>
+
+<script src="script.js"></script>
 
 </body>
 </html>
