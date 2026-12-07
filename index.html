@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -350,3 +349,179 @@ footer {
 }
 </style>
 </head>
+
+<body>
+<div class="page">
+
+<header>
+  <div class="logo">soft<span>.</span>space</div>
+  <div class="header-note">A LITTLE PLACE TO PAUSE</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">your sensory reset</div>
+  <h1>Take a little<br>space.</h1>
+  <p>No pressure. No rush. Just a small moment to come back to yourself.</p>
+</section>
+
+<section class="modes">
+
+  <div class="mode-card focus">
+    <div class="mode-number">01 / FOCUS</div>
+    <div class="mode-icon">✦</div>
+    <h2>Focus</h2>
+    <p>Follow one little thing. Let everything else fade.</p>
+    <button onclick="openMode('focus')">Enter space ↗</button>
+  </div>
+
+  <div class="mode-card breathe">
+    <div class="mode-number">02 / BREATHE</div>
+    <div class="mode-icon">◯</div>
+    <h2>Breathe</h2>
+    <p>A gentle rhythm. Breathe in, breathe out.</p>
+    <button onclick="openMode('breathe')">Enter space ↗</button>
+  </div>
+
+  <div class="mode-card ground">
+    <div class="mode-number">03 / GROUND</div>
+    <div class="mode-icon">♡</div>
+    <h2>Ground</h2>
+    <p>Squish, squeeze, and play with something soft.</p>
+    <button onclick="openMode('ground')">Enter space ↗</button>
+  </div>
+
+</section>
+
+<section class="play-area" id="playArea">
+  <h2 id="stageTitle">Choose your little space</h2>
+  <p id="stageText">You can stay here for as long as you need.</p>
+
+  <div class="stage" id="stage">
+    <div style="font-size:48px; opacity:.35;">☁</div>
+  </div>
+
+  <div class="controls" id="controls"></div>
+  <button class="reset-btn" onclick="resetSpace()">↺ Back to the beginning</button>
+</section>
+
+<footer>
+  MADE FOR SLOW MOMENTS · YOU CAN LEAVE WHENEVER YOU'RE READY
+</footer>
+
+</div>
+
+<script>
+const title = document.getElementById('stageTitle');
+const text = document.getElementById('stageText');
+const stage = document.getElementById('stage');
+const controls = document.getElementById('controls');
+
+let currentMode = '';
+
+function openMode(mode) {
+  currentMode = mode;
+  stage.innerHTML = '';
+  controls.innerHTML = '';
+
+  if (mode === 'focus') {
+    title.textContent = 'Just one little thing.';
+    text.textContent = 'Move your mouse gently and follow the glow.';
+
+    const orb = document.createElement('div');
+    orb.className = 'orb';
+    stage.appendChild(orb);
+
+    stage.onpointermove = (e) => {
+      const rect = stage.getBoundingClientRect();
+      const x = (e.clientX - rect.left - rect.width / 2) * 0.12;
+      const y = (e.clientY - rect.top - rect.height / 2) * 0.12;
+      orb.style.transform = `translate(${x}px, ${y}px)`;
+    };
+
+    stage.onpointerleave = () => {
+      orb.style.transform = '';
+    };
+  }
+
+  if (mode === 'breathe') {
+    title.textContent = 'Breathe at your own pace.';
+    text.textContent = 'Follow the circle if it feels comfortable.';
+
+    const circle = document.createElement('div');
+    circle.className = 'breath-circle';
+    stage.appendChild(circle);
+
+    const btn = document.createElement('button');
+    btn.className = 'control-btn';
+    btn.textContent = 'Pause breathing animation';
+    btn.onclick = () => {
+      circle.style.animationPlayState =
+        circle.style.animationPlayState === 'paused' ? 'running' : 'paused';
+
+      btn.textContent =
+        circle.style.animationPlayState === 'paused'
+        ? 'Resume breathing animation'
+        : 'Pause breathing animation';
+    };
+    controls.appendChild(btn);
+  }
+
+  if (mode === 'ground') {
+    title.textContent = 'Squish it. Squeeze it.';
+    text.textContent = 'Press and hold the little jelly. Let go whenever.';
+
+    const jelly = document.createElement('div');
+    jelly.className = 'squishy';
+    jelly.style.position = 'relative';
+    stage.appendChild(jelly);
+
+    jelly.addEventListener('pointerdown', (e) => {
+      jelly.classList.add('pressed');
+      jelly.setPointerCapture(e.pointerId);
+    });
+
+    jelly.addEventListener('pointerup', () => {
+      jelly.classList.remove('pressed');
+    });
+
+    jelly.addEventListener('pointercancel', () => {
+      jelly.classList.remove('pressed');
+    });
+
+    const colors = [
+      ['#fff8fc', '#f7b8d4', '#e98db7'],
+      ['#fff9ed', '#f6d28b', '#e9ad58'],
+      ['#f4fffd', '#a8e4d8', '#71c6b6'],
+      ['#f8f5ff', '#c9bfff', '#a296e8']
+    ];
+
+    const btn = document.createElement('button');
+    btn.className = 'control-btn';
+    btn.textContent = 'Change jelly color ✦';
+    let colorIndex = 0;
+
+    btn.onclick = () => {
+      colorIndex = (colorIndex + 1) % colors.length;
+      const c = colors[colorIndex];
+
+      jelly.style.background =
+        `radial-gradient(circle at 35% 25%, ${c[0]}, ${c[1]} 45%, ${c[2]} 85%)`;
+    };
+
+    controls.appendChild(btn);
+  }
+}
+
+function resetSpace() {
+  currentMode = '';
+  stage.onpointermove = null;
+  stage.onpointerleave = null;
+  stage.innerHTML = '<div style="font-size:48px; opacity:.35;">☁</div>';
+  controls.innerHTML = '';
+  title.textContent = 'Choose your little space';
+  text.textContent = 'You can stay here for as long as you need.';
+}
+</script>
+
+</body>
+</html>
