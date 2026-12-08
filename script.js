@@ -1,904 +1,519 @@
 
-/* =========================================
+/* ------------------------------
    SOFT SPACE
-   Interactive Sensory Sanctuary
-   Kartika Kumala | CCT360
-========================================= */
+   Interactive experiences
+-------------------------------- */
 
+const $ = (selector) => document.querySelector(selector);
 
-/* =========================================
-   01. GLOBAL ELEMENTS
-========================================= */
-
-const sidebar = document.getElementById('sidebar');
-const mobileMenu = document.getElementById('mobileMenu');
-
-const title = document.getElementById('stageTitle');
-const text = document.getElementById('stageText');
-const stage = document.getElementById('stage');
-const controls = document.getElementById('controls');
-
-const playArea = document.getElementById('playArea');
+const stage = $("#stage");
+const controls = $("#controls");
+const stageTitle = $("#stageTitle");
+const stageText = $("#stageText");
+const playArea = $("#playArea");
 
 let currentMode = null;
-
-let focusInterval = null;
-let focusDuration = 300;
-let focusRemaining = 300;
-let focusRunning = false;
-
+let timer = null;
+let remaining = 0;
+let totalTime = 0;
+let isRunning = false;
+let breathSpeed = 8;
 let audioContext = null;
+let noiseSource = null;
+let noiseGain = null;
 
+// Navigation
 
-/* =========================================
-   02. MOBILE SIDEBAR
-========================================= */
+const sidebar = $("#sidebar");
+const menuButton = $("#mobileMenu");
+const navLinks = document.querySelectorAll(".nav-link");
 
-function toggleSidebar() {
+menuButton.addEventListener("click", () => {
+  const isOpen = sidebar.classList.toggle("open");
 
-  const isOpen = sidebar.classList.toggle('open');
-
-  mobileMenu.classList.toggle('active', isOpen);
-
-  mobileMenu.setAttribute('aria-expanded', isOpen);
-
-}
-
-mobileMenu.addEventListener('click', toggleSidebar);
-
-
-function closeSidebar() {
-
-  sidebar.classList.remove('open');
-  mobileMenu.classList.remove('active');
-
-  mobileMenu.setAttribute('aria-expanded', 'false');
-
-}
-
-
-document.querySelectorAll('.nav-link').forEach(link => {
-
-  link.addEventListener('click', closeSidebar);
-
+  menuButton.setAttribute("aria-expanded", isOpen);
 });
 
-
-/* =========================================
-   03. ACTIVE NAVIGATION
-========================================= */
-
-const sections = document.querySelectorAll(
-  '#home, #explore, #experience, #about'
-);
-
-const navLinks = document.querySelectorAll('.nav-link');
-
-const sectionObserver = new IntersectionObserver(entries => {
-
-  entries.forEach(entry => {
-
-    if (entry.isIntersecting) {
-
-      const sectionId = entry.target.id;
-
-      navLinks.forEach(link => {
-
-        link.classList.toggle(
-          'active',
-          link.getAttribute('href') === `#${sectionId}`
-        );
-
-      });
-
-    }
-
+navLinks.forEach((link) => {
+  link.addEventListener("click", () => {
+    sidebar.classList.remove("open");
+    menuButton.setAttribute("aria-expanded", "false");
   });
-
-}, {
-  threshold: 0,
-  rootMargin: '-25% 0px -65% 0px'
 });
 
+// Active navigation
 
-sections.forEach(section => {
+const sections = document.querySelectorAll("main section[id]");
+
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+
+    navLinks.forEach((link) => {
+      link.classList.toggle(
+        "active",
+        link.getAttribute("href") === `#${entry.target.id}`
+      );
+    });
+  });
+}, {
+  rootMargin: "-35% 0px -55% 0px"
+});
+
+sections.forEach((section) => {
   sectionObserver.observe(section);
 });
 
+// Scroll reveal
 
-/* =========================================
-   04. SCROLL REVEAL ANIMATION
-========================================= */
-
-const revealObserver = new IntersectionObserver(entries => {
-
-  entries.forEach(entry => {
-
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
     if (entry.isIntersecting) {
-
-      entry.target.classList.add('visible');
-
+      entry.target.classList.add("visible");
       revealObserver.unobserve(entry.target);
-
     }
-
   });
-
 }, {
   threshold: 0.12
 });
 
-
-document.querySelectorAll('.reveal').forEach(element => {
-  revealObserver.observe(element);
+document.querySelectorAll(".reveal").forEach((item) => {
+  revealObserver.observe(item);
 });
 
+// Helpers
 
-/* =========================================
-   05. AUDIO FEEDBACK
-========================================= */
-
-function playSquishSound() {
-
-  try {
-
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
-
-    if (!AudioContextClass) return;
-
-    if (!audioContext) {
-      audioContext = new AudioContextClass();
-    }
-
-    if (audioContext.state === 'suspended') {
-      audioContext.resume();
-    }
-
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    oscillator.type = 'sine';
-
-    oscillator.frequency.setValueAtTime(
-      280,
-      audioContext.currentTime
-    );
-
-    oscillator.frequency.exponentialRampToValueAtTime(
-      120,
-      audioContext.currentTime + 0.12
-    );
-
-    gain.gain.setValueAtTime(
-      0.025,
-      audioContext.currentTime
-    );
-
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      audioContext.currentTime + 0.15
-    );
-
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-
-    oscillator.start();
-    oscillator.stop(audioContext.currentTime + 0.15);
-
-  } catch (error) {
-
-    console.log('Audio unavailable.');
-
-  }
-
+function setControls(html) {
+  controls.innerHTML = html;
 }
 
+function setStage(title, description) {
+  stageTitle.textContent = title;
+  stageText.textContent = description;
+}
 
-/* =========================================
-   06. MODE NAVIGATION
-========================================= */
+function clearTimer() {
+  clearInterval(timer);
+  timer = null;
+  isRunning = false;
+}
+
+function resetExperience() {
+  clearTimer();
+  stopNoise();
+
+  currentMode = null;
+  remaining = 0;
+  totalTime = 0;
+
+  setStage(
+    "Welcome to your little space.",
+    "Select an activity above to begin your sensory reset."
+  );
+
+  stage.innerHTML = '<div class="welcome-cloud">☁</div>';
+  setControls("");
+
+  playArea.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+// Mode selection
+
+document.querySelectorAll("[data-mode]").forEach((button) => {
+  button.addEventListener("click", () => {
+    openMode(button.dataset.mode);
+
+    playArea.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+});
 
 function openMode(mode) {
-
-  stopFocusTimer();
+  clearTimer();
+  stopNoise();
 
   currentMode = mode;
 
-  stage.innerHTML = '';
-  controls.innerHTML = '';
-
-  stage.className = 'stage';
-
-  if (mode === 'focus') {
-
-    openFocusMode();
-
-  } else if (mode === 'breathe') {
-
-    openBreatheMode();
-
-  } else if (mode === 'ground') {
-
-    openGroundMode();
-
-  }
-
-  playArea.scrollIntoView({
-    behavior: 'smooth',
-    block: 'center'
-  });
-
+  if (mode === "focus") openFocus();
+  if (mode === "breathe") openBreathe();
+  if (mode === "ground") openGround();
 }
 
+// Focus mode
 
-/* Connect all three mode cards */
-
-document.querySelectorAll('[data-mode]').forEach(button => {
-
-  button.addEventListener('click', () => {
-
-    openMode(button.dataset.mode);
-
-  });
-
-});
-
-
-/* =========================================
-   07. FOCUS MODE — TIMER
-========================================= */
-
-function formatTime(seconds) {
-
-  const minutes = Math.floor(seconds / 60);
-
-  const remainingSeconds = seconds % 60;
-
-  return (
-    String(minutes).padStart(2, '0') +
-    ':' +
-    String(remainingSeconds).padStart(2, '0')
+function openFocus() {
+  setStage(
+    "A little focus, a little calm.",
+    "Choose a time and give yourself permission to focus on one thing."
   );
 
-}
-
-
-function updateTimerDisplay() {
-
-  const timeDisplay = document.getElementById('timerTime');
-
-  const progress = document.getElementById('timerProgress');
-
-  if (!timeDisplay || !progress) return;
-
-  timeDisplay.textContent = formatTime(focusRemaining);
-
-  const circumference = 565.49;
-
-  const elapsed =
-    1 - (focusRemaining / focusDuration);
-
-  progress.style.strokeDashoffset =
-    circumference * elapsed;
-
-}
-
-
-function stopFocusTimer() {
-
-  clearInterval(focusInterval);
-
-  focusInterval = null;
-
-  focusRunning = false;
-
-}
-
-
-function startFocusTimer() {
-
-  if (focusRunning) return;
-
-  if (focusRemaining <= 0) {
-
-    focusRemaining = focusDuration;
-
-  }
-
-  focusRunning = true;
-
-  const button = document.getElementById('timerToggle');
-
-  if (button) {
-
-    button.textContent = 'Pause session';
-
-  }
-
-  focusInterval = setInterval(() => {
-
-    focusRemaining--;
-
-    updateTimerDisplay();
-
-    if (focusRemaining <= 0) {
-
-      stopFocusTimer();
-
-      title.textContent = 'You made it through. ♡';
-
-      text.textContent =
-        'Your little session is complete. Take a moment before moving on.';
-
-      if (button) {
-
-        button.textContent = 'Start again';
-
-      }
-
-    }
-
-  }, 1000);
-
-}
-
-
-function pauseFocusTimer() {
-
-  stopFocusTimer();
-
-  const button = document.getElementById('timerToggle');
-
-  if (button) {
-
-    button.textContent = 'Continue session';
-
-  }
-
-}
-
-
-function setFocusDuration(minutes) {
-
-  stopFocusTimer();
-
-  focusDuration = minutes * 60;
-
-  focusRemaining = focusDuration;
-
-  document.querySelectorAll('.duration-btn').forEach(button => {
-
-    button.classList.toggle(
-      'active',
-      Number(button.dataset.minutes) === minutes
-    );
-
-  });
-
-  title.textContent = 'Ready when you are.';
-
-  text.textContent =
-    'Choose your own pace. There is no rush.';
-
-  const toggle = document.getElementById('timerToggle');
-
-  if (toggle) {
-
-    toggle.textContent = 'Start session';
-
-  }
-
-  updateTimerDisplay();
-
-}
-
-
-function resetFocusTimer() {
-
-  stopFocusTimer();
-
-  focusRemaining = focusDuration;
-
-  const button = document.getElementById('timerToggle');
-
-  if (button) {
-
-    button.textContent = 'Start session';
-
-  }
-
-  title.textContent = 'A little time for yourself.';
-
-  text.textContent =
-    'Your timer is ready whenever you are.';
-
-  updateTimerDisplay();
-
-}
-
-
-/* FOCUS INTERFACE */
-
-function openFocusMode() {
-
-  focusDuration = 300;
-
-  focusRemaining = 300;
-
-  title.textContent = 'A little time for yourself.';
-
-  text.textContent =
-    'Choose a duration and give yourself permission to focus on one thing.';
-
   stage.innerHTML = `
-
-    <div class="timer-wrapper">
-
-      <svg class="timer-svg" viewBox="0 0 200 200">
-
-        <circle
-          class="timer-track"
-          cx="100"
-          cy="100"
-          r="90">
-        </circle>
-
-        <circle
-          class="timer-progress"
-          id="timerProgress"
-          cx="100"
-          cy="100"
-          r="90">
-        </circle>
-
+    <div class="focus-timer">
+      <svg viewBox="0 0 220 220" class="timer-ring">
+        <circle cx="110" cy="110" r="96"
+          class="timer-track"></circle>
+        <circle cx="110" cy="110" r="96"
+          class="timer-progress" id="timerProgress"></circle>
       </svg>
 
-      <div class="timer-center">
-
-        <span class="timer-time" id="timerTime">
-          05:00
-        </span>
-
-        <span class="timer-label">
-          GENTLE FOCUS
-        </span>
-
+      <div class="timer-label">
+        <strong id="timerDisplay">05:00</strong>
+        <span id="timerMessage">READY WHEN YOU ARE</span>
       </div>
-
     </div>
-
   `;
 
-
-  controls.innerHTML = `
-
-    <div class="duration-options">
-
-      <button class="duration-btn"
-        data-minutes="3">
-        3 min
-      </button>
-
-      <button class="duration-btn active"
-        data-minutes="5">
-        5 min
-      </button>
-
-      <button class="duration-btn"
-        data-minutes="10">
-        10 min
-      </button>
-
-      <button class="duration-btn"
-        data-minutes="15">
-        15 min
-      </button>
-
-    </div>
-
-    <div class="timer-actions">
-
-      <button class="control-btn" id="timerToggle">
-        Start session
-      </button>
-
-      <button class="control-btn" id="timerReset">
-        Reset ↺
-      </button>
-
-    </div>
-
-  `;
-
-
-  document.querySelectorAll('.duration-btn').forEach(button => {
-
-    button.addEventListener('click', () => {
-
-      setFocusDuration(Number(button.dataset.minutes));
-
-    });
-
-  });
-
-
-  document.getElementById('timerToggle')
-    .addEventListener('click', () => {
-
-      if (focusRemaining <= 0) {
-
-        focusRemaining = focusDuration;
-
-        updateTimerDisplay();
-
-        title.textContent = 'A little time for yourself.';
-
-        text.textContent =
-          'Your next little session is ready.';
-
-      }
-
-      if (focusRunning) {
-
-        pauseFocusTimer();
-
-      } else {
-
-        startFocusTimer();
-
-      }
-
-    });
-
-
-  document.getElementById('timerReset')
-    .addEventListener('click', resetFocusTimer);
-
-
-  updateTimerDisplay();
-
-}
-
-
-/* =========================================
-   08. BREATHE MODE
-========================================= */
-
-function openBreatheMode() {
-
-  title.textContent = 'Breathe at your own pace.';
-
-  text.textContent =
-    'Follow the gentle movement if it feels comfortable.';
-
-
-  stage.innerHTML = `
-
-    <div class="breath-circle"></div>
-
-  `;
-
-
-  const instruction = document.createElement('div');
-
-  instruction.className = 'breath-instruction';
-
-  instruction.textContent = 'A gentle rhythm';
-
-  stage.appendChild(instruction);
-
-
-  controls.innerHTML = `
-
-    <button class="control-btn" id="breathPause">
-      Pause animation
-    </button>
-
-    <button class="control-btn" id="breathRhythm">
-      Change rhythm
-    </button>
-
-  `;
-
-
-  const circle = stage.querySelector('.breath-circle');
-
-  const pauseButton = document.getElementById('breathPause');
-
-  const rhythmButton = document.getElementById('breathRhythm');
-
-  let paused = false;
-
-  let rhythmIndex = 0;
-
-  const rhythms = [
-    { duration: '8s', label: 'Gentle rhythm' },
-    { duration: '10s', label: 'Slower rhythm' },
-    { duration: '6s', label: 'A little quicker' }
-  ];
-
-
-  pauseButton.addEventListener('click', () => {
-
-    paused = !paused;
-
-    circle.style.animationPlayState =
-      paused ? 'paused' : 'running';
-
-    pauseButton.textContent =
-      paused ? 'Resume animation' : 'Pause animation';
-
-  });
-
-
-  rhythmButton.addEventListener('click', () => {
-
-    rhythmIndex = (rhythmIndex + 1) % rhythms.length;
-
-    circle.style.animationDuration =
-      rhythms[rhythmIndex].duration;
-
-    instruction.textContent =
-      rhythms[rhythmIndex].label;
-
-  });
-
-}
-
-
-/* =========================================
-   09. GROUND MODE — SQUISHY PLAYGROUND
-========================================= */
-
-function createSquishy(color, label) {
-
-  const wrapper = document.createElement('div');
-
-  wrapper.className = 'squishy-container';
-
-  const jelly = document.createElement('div');
-
-  jelly.className = `squishy ${color}`;
-
-  jelly.setAttribute('role', 'button');
-
-  jelly.setAttribute('tabindex', '0');
-
-  jelly.setAttribute('aria-label', `Squish ${label} jelly`);
-
-
-  const name = document.createElement('div');
-
-  name.className = 'squishy-label';
-
-  name.textContent = label;
-
-
-  let isPressed = false;
-
-
-  function pressJelly() {
-
-    if (isPressed) return;
-
-    isPressed = true;
-
-    jelly.classList.add('pressed');
-
-    playSquishSound();
-
-  }
-
-
-  function releaseJelly() {
-
-    isPressed = false;
-
-    jelly.classList.remove('pressed');
-
-  }
-
-
-  jelly.addEventListener('pointerdown', event => {
-
-    pressJelly();
-
-    if (jelly.setPointerCapture) {
-
-      jelly.setPointerCapture(event.pointerId);
-
-    }
-
-  });
-
-
-  jelly.addEventListener('pointerup', releaseJelly);
-
-  jelly.addEventListener('pointercancel', releaseJelly);
-
-  jelly.addEventListener('lostpointercapture', releaseJelly);
-
-
-  jelly.addEventListener('keydown', event => {
-
-    if (
-      (event.key === 'Enter' || event.key === ' ') &&
-      !event.repeat
-    ) {
-
-      event.preventDefault();
-
-      pressJelly();
-
-    }
-
-  });
-
-
-  jelly.addEventListener('keyup', event => {
-
-    if (event.key === 'Enter' || event.key === ' ') {
-
-      releaseJelly();
-
-    }
-
-  });
-
-
-  wrapper.appendChild(jelly);
-
-  wrapper.appendChild(name);
-
-  return wrapper;
-
-}
-
-
-/* GROUND INTERFACE */
-
-function openGroundMode() {
-
-  title.textContent = 'A little squish goes a long way.';
-
-  text.textContent =
-    'Choose a jelly, press and hold, and let it bounce back.';
-
-
-  const playground = document.createElement('div');
-
-  playground.className = 'squishy-stage';
-
-
-  const jellies = [
-    ['strawberry', 'Strawberry'],
-    ['peach', 'Peach'],
-    ['mint', 'Mint'],
-    ['grape', 'Grape'],
-    ['blueberry', 'Blueberry']
-  ];
-
-
-  jellies.forEach(([color, label]) => {
-
-    playground.appendChild(
-      createSquishy(color, label)
-    );
-
-  });
-
-
-  stage.appendChild(playground);
-
-
-  controls.innerHTML = `
-
-    <button class="control-btn" id="shuffleJellies">
-      Mix the colors ✦
-    </button>
-
-    <button class="control-btn" id="resetJellies">
-      Reset playground ↺
-    </button>
-
-  `;
-
-
-  document.getElementById('shuffleJellies')
-    .addEventListener('click', () => {
-
-      const colors = [
-        'strawberry',
-        'peach',
-        'mint',
-        'grape',
-        'blueberry'
-      ];
-
-      const labels = [
-        'Strawberry',
-        'Peach',
-        'Mint',
-        'Grape',
-        'Blueberry'
-      ];
-
-      const shuffled = colors
-        .map((color, index) => ({
-          color,
-          label: labels[index],
-          order: Math.random()
-        }))
-        .sort((a, b) => a.order - b.order);
-
-      playground.innerHTML = '';
-
-      shuffled.forEach(item => {
-
-        playground.appendChild(
-          createSquishy(item.color, item.label)
-        );
-
+  setControls(`
+    <button data-time="180">3 min</button>
+    <button data-time="300" class="selected">5 min</button>
+    <button data-time="600">10 min</button>
+    <button data-time="900">15 min</button>
+    <button class="primary-control" id="timerToggle">Start focus</button>
+    <button id="timerReset">Reset</button>
+  `);
+
+  remaining = 300;
+  totalTime = 300;
+
+  updateTimer();
+
+  controls.querySelectorAll("[data-time]").forEach((button) => {
+    button.addEventListener("click", () => {
+      clearTimer();
+
+      remaining = Number(button.dataset.time);
+      totalTime = remaining;
+
+      controls.querySelectorAll("[data-time]").forEach((item) => {
+        item.classList.remove("selected");
       });
 
+      button.classList.add("selected");
+      $("#timerMessage").textContent = "READY WHEN YOU ARE";
+
+      updateTimer();
     });
+  });
 
+  $("#timerToggle").addEventListener("click", toggleTimer);
 
-  document.getElementById('resetJellies')
-    .addEventListener('click', () => {
+  $("#timerReset").addEventListener("click", () => {
+    clearTimer();
+    remaining = totalTime;
+    updateTimer();
 
-      playground.innerHTML = '';
-
-      jellies.forEach(([color, label]) => {
-
-        playground.appendChild(
-          createSquishy(color, label)
-        );
-
-      });
-
-    });
-
+    $("#timerMessage").textContent = "READY WHEN YOU ARE";
+    $("#timerToggle").textContent = "Start focus";
+  });
 }
 
+function toggleTimer() {
+  if (isRunning) {
+    clearTimer();
+    $("#timerToggle").textContent = "Resume focus";
+    $("#timerMessage").textContent = "TAKE YOUR TIME";
+    return;
+  }
 
-/* =========================================
-   10. RESET EXPERIENCE
-========================================= */
+  isRunning = true;
+  $("#timerToggle").textContent = "Pause";
 
-function resetSpace() {
+  timer = setInterval(() => {
+    remaining--;
 
-  stopFocusTimer();
+    updateTimer();
 
-  currentMode = null;
+    if (remaining <= 0) {
+      clearTimer();
 
-  stage.innerHTML = `
-    <div class="welcome-cloud">☁</div>
-  `;
-
-  controls.innerHTML = '';
-
-  title.textContent = 'Welcome to your little space.';
-
-  text.textContent =
-    'Select an activity above to begin your sensory reset.';
-
+      $("#timerToggle").textContent = "Start again";
+      $("#timerMessage").textContent = "YOU DID IT ♡";
+      $("#timerDisplay").textContent = "00:00";
+    }
+  }, 1000);
 }
 
+function updateTimer() {
+  const minutes = Math.floor(remaining / 60);
+  const seconds = remaining % 60;
 
-document.getElementById('resetSpace')
-  .addEventListener('click', resetSpace);
+  $("#timerDisplay").textContent =
+    `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
+  const progress = $("#timerProgress");
+  const circumference = 2 * Math.PI * 96;
 
-/* =========================================
-   11. INITIALIZE
-========================================= */
+  progress.style.strokeDasharray = circumference;
+  progress.style.strokeDashoffset =
+    circumference * (1 - remaining / totalTime);
+}
 
-document.addEventListener('DOMContentLoaded', () => {
+// Breathe mode
 
-  console.log(
-    'Soft Space is ready. Take your time. ♡'
+function openBreathe() {
+  setStage(
+    "Let's take a slow breath.",
+    "Follow the circle. Breathe in as it grows, and out as it softens."
   );
 
-});
+  stage.innerHTML = `
+    <div class="breathing-space">
+      <div class="breathing-circle" id="breathingCircle">
+        <span id="breathingText">breathe in</span>
+      </div>
+    </div>
+  `;
+
+  setControls(`
+    <button data-speed="6">6 sec</button>
+    <button data-speed="8" class="selected">8 sec</button>
+    <button data-speed="10">10 sec</button>
+    <button class="primary-control" id="breathToggle">Pause</button>
+  `);
+
+  startBreathing();
+
+  controls.querySelectorAll("[data-speed]").forEach((button) => {
+    button.addEventListener("click", () => {
+      breathSpeed = Number(button.dataset.speed);
+
+      controls.querySelectorAll("[data-speed]").forEach((item) => {
+        item.classList.remove("selected");
+      });
+
+      button.classList.add("selected");
+
+      startBreathing();
+    });
+  });
+
+  $("#breathToggle").addEventListener("click", () => {
+    const circle = $("#breathingCircle");
+    const text = $("#breathingText");
+    const button = $("#breathToggle");
+
+    const paused = circle.style.animationPlayState === "paused";
+
+    circle.style.animationPlayState = paused ? "running" : "paused";
+    text.textContent = paused ? "breathe in" : "take a pause";
+    button.textContent = paused ? "Pause" : "Resume";
+  });
+}
+
+function startBreathing() {
+  const circle = $("#breathingCircle");
+  const text = $("#breathingText");
+
+  if (!circle) return;
+
+  circle.style.animation = "none";
+  void circle.offsetWidth;
+
+  circle.style.animation = `breathe-cycle ${breathSpeed}s ease-in-out infinite`;
+  circle.style.animationPlayState = "running";
+
+  text.textContent = "breathe in";
+}
+
+// Ground mode
+
+function openGround() {
+  setStage(
+    "A little something to play with.",
+    "Press, hold, or drag the jelly. Let your hands do the thinking."
+  );
+
+  stage.innerHTML = `
+    <div class="jelly-playground" id="jellyPlayground">
+      <div class="jelly jelly-pink" tabindex="0"
+        role="button" aria-label="Squish pink jelly"></div>
+
+      <div class="jelly jelly-blue" tabindex="0"
+        role="button" aria-label="Squish blue jelly"></div>
+
+      <div class="jelly jelly-yellow" tabindex="0"
+        role="button" aria-label="Squish yellow jelly"></div>
+    </div>
+  `;
+
+  setControls(`
+    <button class="primary-control" id="shuffleJelly">Mix things up ✳</button>
+    <button id="noiseToggle">Play white noise</button>
+    <label class="volume-control">
+      Volume
+      <input type="range" id="noiseVolume"
+        min="0" max="1" step="0.05" value="0.25">
+    </label>
+  `);
+
+  setupJellies();
+
+  $("#shuffleJelly").addEventListener("click", shuffleJellies);
+  $("#noiseToggle").addEventListener("click", toggleNoise);
+
+  $("#noiseVolume").addEventListener("input", (event) => {
+    if (noiseGain) {
+      noiseGain.gain.value = Number(event.target.value);
+    }
+  });
+}
+
+function setupJellies() {
+  const jellies = stage.querySelectorAll(".jelly");
+
+  jellies.forEach((jelly) => {
+    jelly.addEventListener("pointerdown", (event) => {
+      jelly.setPointerCapture(event.pointerId);
+      jelly.classList.add("squished");
+
+      jelly.style.setProperty("--drag-x", "0px");
+      jelly.style.setProperty("--drag-y", "0px");
+
+      jelly.dataset.startX = event.clientX;
+      jelly.dataset.startY = event.clientY;
+
+      playSquish();
+    });
+
+    jelly.addEventListener("pointermove", (event) => {
+      if (!jelly.hasPointerCapture(event.pointerId)) return;
+
+      const x = event.clientX - Number(jelly.dataset.startX);
+      const y = event.clientY - Number(jelly.dataset.startY);
+
+      jelly.style.setProperty("--drag-x", `${x * 0.45}px`);
+      jelly.style.setProperty("--drag-y", `${y * 0.45}px`);
+    });
+
+    const releaseJelly = () => {
+      jelly.classList.remove("squished");
+      jelly.style.setProperty("--drag-x", "0px");
+      jelly.style.setProperty("--drag-y", "0px");
+    };
+
+    jelly.addEventListener("pointerup", releaseJelly);
+    jelly.addEventListener("pointercancel", releaseJelly);
+
+    jelly.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        jelly.classList.toggle("squished");
+        playSquish();
+      }
+    });
+  });
+}
+
+function shuffleJellies() {
+  const colors = ["pink", "blue", "yellow", "purple", "green"];
+  const jellies = stage.querySelectorAll(".jelly");
+
+  jellies.forEach((jelly) => {
+    const color = colors[Math.floor(Math.random() * colors.length)];
+
+    jelly.className = `jelly jelly-${color}`;
+  });
+
+  setupJellies();
+}
+
+// White noise
+
+async function toggleNoise() {
+  const button = $("#noiseToggle");
+
+  if (noiseSource) {
+    stopNoise();
+    button.textContent = "Play white noise";
+    return;
+  }
+
+  try {
+    audioContext = audioContext || new AudioContext();
+
+    await audioContext.resume();
+
+    const buffer = audioContext.createBuffer(
+      1,
+      audioContext.sampleRate * 2,
+      audioContext.sampleRate
+    );
+
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < data.length; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    noiseSource = audioContext.createBufferSource();
+    noiseGain = audioContext.createGain();
+
+    noiseSource.buffer = buffer;
+    noiseSource.loop = true;
+    noiseGain.gain.value = Number($("#noiseVolume").value);
+
+    noiseSource.connect(noiseGain);
+    noiseGain.connect(audioContext.destination);
+
+    noiseSource.start();
+
+    button.textContent = "Stop white noise";
+  } catch (error) {
+    button.textContent = "Audio unavailable";
+  }
+}
+
+function stopNoise() {
+  if (noiseSource) {
+    noiseSource.stop();
+    noiseSource.disconnect();
+    noiseSource = null;
+  }
+
+  if (noiseGain) {
+    noiseGain.disconnect();
+    noiseGain = null;
+  }
+}
+
+// Soft sound feedback
+
+function playSquish() {
+  try {
+    const context = new AudioContext();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(180, context.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(
+      90,
+      context.currentTime + 0.12
+    );
+
+    gain.gain.setValueAtTime(0.08, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      context.currentTime + 0.15
+    );
+
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.15);
+
+    oscillator.onended = () => context.close();
+  } catch (error) {
+    // Audio is optional.
+  }
+}
+
+// Reset
+
+$("#resetSpace").addEventListener("click", resetExperience);
