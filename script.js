@@ -187,11 +187,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
 
   const orbMessages = [
-    "take it<br>easy ♡",
+    "take it<br>easy ♡︎",
     "one thing<br>at a time",
     "you can<br>begin again",
     "slow is<br>still moving",
-    "stay a little<br>softer ✳",
+    "stay a little<br>softer ✳︎",
     "you are<br>right here"
   ];
 
@@ -694,6 +694,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let breathingActive = false;
   let breathingTimeout = null;
   let breathingCycle = 0;
+  let breathingCountInterval = null;
+  let currentBreathScale = 1;
 
   function getBreathCircle() {
     return (
@@ -714,62 +716,61 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  function updateBreathText(text) {
-    const label = getBreathLabel();
+  function updateBreathText(text, detail = "") {
+    const phase = $("#breathPhase");
+    const count = $("#breathCount");
 
-    if (label) {
-      label.textContent = text;
-
-      label.animate(
-        [
-          {
-            opacity: 0.35,
-            transform: "translateY(5px)"
-          },
-          {
-            opacity: 1,
-            transform: "translateY(0)"
-          }
-        ],
-        {
-          duration: 450,
-          easing: "ease-out"
-        }
+    if (phase) {
+      phase.textContent = text;
+      phase.animate(
+        [{ opacity: 0.35, transform: "translateY(5px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 350, easing: "ease-out" }
       );
     }
 
-    if (breathStatus) {
-      breathStatus.textContent = text;
+    if (count && detail) {
+      count.textContent = detail;
     }
 
-    if (stageHint) {
-      stageHint.textContent = text;
-    }
+    if (breathStatus) breathStatus.textContent = text;
+    if (stageHint) stageHint.textContent = text;
+  }
+
+  function startBreathCountdown(seconds) {
+    const count = $("#breathCount");
+    if (breathingCountInterval) clearInterval(breathingCountInterval);
+
+    let remaining = seconds;
+    if (count) count.textContent = String(remaining);
+
+    breathingCountInterval = setInterval(() => {
+      remaining = Math.max(0, remaining - 1);
+      if (count) count.textContent = String(remaining);
+
+      if (remaining <= 0) {
+        clearInterval(breathingCountInterval);
+        breathingCountInterval = null;
+      }
+    }, 1000);
   }
 
   function animateBreathCircle(scale, duration) {
     const circle = getBreathCircle();
-
     if (!circle) return;
 
-    circle.getAnimations().forEach((animation) => {
-      animation.cancel();
-    });
+    circle.getAnimations().forEach((animation) => animation.cancel());
+
+    const fromScale = currentBreathScale;
+    currentBreathScale = scale;
 
     circle.animate(
       [
-        {
-          transform: "scale(1)",
-          borderRadius: "50%"
-        },
-        {
-          transform: `scale(${scale})`,
-          borderRadius: "50%"
-        }
+        { transform: `scale(${fromScale})` },
+        { transform: `scale(${scale})` }
       ],
       {
         duration: duration * 1000,
-        easing: "cubic-bezier(.45, 0, .25, 1)",
+        easing: "cubic-bezier(.42, 0, .25, 1)",
         fill: "forwards"
       }
     );
@@ -786,6 +787,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     circle.style.transform = "scale(1)";
     circle.style.borderRadius = "50%";
+    currentBreathScale = 1;
   }
 
   function runBreathingPhase(phase) {
@@ -796,9 +798,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (phase === "inhale") {
       breathingCycle++;
 
-      updateBreathText("Breathe in");
+      updateBreathText("Breathe in", String(rhythm.inhale));
+      startBreathCountdown(rhythm.inhale);
 
-      animateBreathCircle(1.32, rhythm.inhale);
+      animateBreathCircle(1.24, rhythm.inhale);
 
       breathingTimeout = setTimeout(() => {
         if (rhythm.hold > 0) {
@@ -812,7 +815,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (phase === "hold") {
-      updateBreathText("Hold gently");
+      updateBreathText("Hold gently", String(rhythm.hold));
+      startBreathCountdown(rhythm.hold);
 
       breathingTimeout = setTimeout(() => {
         runBreathingPhase("exhale");
@@ -822,9 +826,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (phase === "exhale") {
-      updateBreathText("Breathe out");
+      updateBreathText("Breathe out", String(rhythm.exhale));
+      startBreathCountdown(rhythm.exhale);
 
-      animateBreathCircle(0.78, rhythm.exhale);
+      animateBreathCircle(0.82, rhythm.exhale);
 
       breathingTimeout = setTimeout(() => {
         runBreathingPhase("inhale");
@@ -856,6 +861,10 @@ document.addEventListener("DOMContentLoaded", () => {
       clearTimeout(breathingTimeout);
       breathingTimeout = null;
     }
+    if (breathingCountInterval) {
+      clearInterval(breathingCountInterval);
+      breathingCountInterval = null;
+    }
 
     const circle = getBreathCircle();
 
@@ -876,6 +885,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (breathingTimeout) {
       clearTimeout(breathingTimeout);
       breathingTimeout = null;
+    }
+    if (breathingCountInterval) {
+      clearInterval(breathingCountInterval);
+      breathingCountInterval = null;
     }
 
     resetBreathCircle();
@@ -986,6 +999,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const timerDisplay =
     $("#timerDisplay") ||
     $("#focusTimer") ||
+    $("#timerText") ||
     $(".timer-display");
 
   const timerProgress =
@@ -997,7 +1011,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#timerMessage") ||
     $(".timer-message");
 
-  let timerDuration = 30 * 60;
+  let timerDuration = 25 * 60;
   let timerRemaining = timerDuration;
   let timerInterval = null;
   let timerRunning = false;
@@ -1044,11 +1058,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ? timerRemaining / timerDuration
         : 0;
 
-    timerProgress.style.strokeDasharray =
-      `${circumference}`;
-
-    timerProgress.style.strokeDashoffset =
-      `${circumference * (1 - progress)}`;
+    timerProgress.style.strokeDasharray = `${circumference} ${circumference}`;
+    timerProgress.style.strokeDashoffset = `${circumference * (1 - progress)}`;
+    timerProgress.style.transformOrigin = "center";
   }
 
   function stopTimer() {
