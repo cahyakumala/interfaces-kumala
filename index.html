@@ -2,30 +2,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- SOFT SPACE — HTML STRUCTURE
-       HTML defines the content, sections, semantic elements, and IDs/classes used by CSS and JavaScript.
-       CSS handles appearance; JavaScript handles state changes and interactions. -->
-
-  <!-- Document setup: declares HTML5, English language, responsive viewport, browser theme colour, and page metadata. -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <meta name="theme-color" content="#f8f6f2">
-  <meta name="description" content="Soft Space — a little sensory sanctuary to pause, breathe, and reset.">
+  <meta
+    name="description"
+    content="Soft Space is a little sensory sanctuary to pause, breathe, and reset."
+  >
+  <meta name="author" content="Kartika Kumala">
+
   <title>Soft Space — A Sensory Sanctuary</title>
 
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
+    rel="stylesheet"
+  >
 
-  <!-- Connects the external stylesheet, keeping visual presentation separate from the HTML structure. -->
   <link rel="stylesheet" href="style.css">
+
+  <!-- Small accessibility helpers -->
+  <style>
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 9999;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: #29252f;
+      color: #fff;
+      font: 600 14px "DM Sans", sans-serif;
+      text-decoration: none;
+      transform: translateY(-150%);
+      transition: transform 180ms ease;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .skip-link {
+        transition: none;
+      }
+    }
+  </style>
 </head>
 
 <body>
-  <!-- SIDEBAR: Persistent navigation and global controls. These IDs are hooks that JavaScript uses to update reminders, ambience, volume, and theme. -->
-  <aside class="sidebar" id="sidebar">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+
+  <!-- Sidebar navigation -->
+  <aside class="sidebar" id="sidebar" aria-label="Soft Space navigation">
     <a href="#home" class="brand" aria-label="Soft Space home">
-      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span class="brand-mark" aria-hidden="true">✳︎</span>
+
       <span class="brand-text">
         <strong>soft space</strong>
         <span>a sensory sanctuary</span>
@@ -34,274 +81,459 @@
 
     <p class="mini-label">A SMALL PLACE TO PAUSE</p>
 
-    <!-- Anchor links use section IDs, so navigation can jump to the relevant part of this single-page experience. -->
     <nav class="sidebar-nav" aria-label="Main navigation">
-      <a href="#home" class="nav-link active">
+      <a href="#home" class="nav-link active" aria-current="page">
         <span class="nav-icon" aria-hidden="true">⌂</span>
         <span>Home</span>
       </a>
+
       <a href="#explore" class="nav-link">
-        <span class="nav-icon" aria-hidden="true">✧</span>
+        <span class="nav-icon" aria-hidden="true">✧︎</span>
         <span>Explore</span>
       </a>
+
       <a href="#playground" class="nav-link">
         <span class="nav-icon" aria-hidden="true">◌</span>
         <span>My space</span>
       </a>
+
       <a href="#thoughts" class="nav-link">
-        <span class="nav-icon" aria-hidden="true">♡</span>
+        <span class="nav-icon" aria-hidden="true">♡︎</span>
         <span>The thought</span>
       </a>
     </nav>
 
-    <!-- REMINDER CARD: JavaScript changes the message when the user asks for another thought. -->
-    <div class="reminder-card" id="reminderCard">
+    <!-- Rotating reminder -->
+    <section class="reminder-card" id="reminderCard" aria-label="A little reminder">
       <span class="mini-label">A LITTLE REMINDER</span>
-      <p id="reminderMessage">You don't have to do everything at once.</p>
+
+      <p id="reminderMessage" aria-live="polite">
+        You don't have to do everything at once.
+      </p>
+
       <button class="text-button" id="newReminder" type="button">
         another thought ↗
       </button>
-    </div>
+    </section>
 
-    <!-- AMBIENCE CONTROLS: The select chooses a soundscape, the button starts/stops it, and the range input controls volume. JavaScript connects these controls to the audio system. -->
-    <div class="ambience-card">
-      <span class="mini-label">SET THE MOOD</span>
-      <label for="ambienceSelect">Background sound</label>
-      <select id="ambienceSelect">
-        <option value="none">Silence</option>
-        <option value="rain">Soft rain</option>
-        <option value="ocean">Ocean waves</option>
-        <option value="forest">Forest</option>
-        <option value="white">White noise</option>
+    <!-- Ambient sound controls -->
+    <section class="ambience-card" aria-label="Ambient sound settings">
+      <div class="ambience-heading">
+        <strong>Your ambience ♫</strong>
+      </div>
+
+      <label class="sr-only" for="ambienceSelect">
+        Choose an ambient sound
+      </label>
+
+      <select class="ambience-select" id="ambienceSelect">
+        <option value="rain">Gentle rain</option>
+        <option value="waves">Soft waves</option>
+        <option value="forest">Forest air</option>
+        <option value="noise">White noise</option>
+        <option value="off">No sound</option>
       </select>
 
-      <button class="sound-toggle" id="soundToggle" type="button">
-        <span class="sound-icon">♫</span>
-        <span id="soundToggleText">Play ambience</span>
+      <div class="sound-visualizer" id="soundVisualizer" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="ambience-actions">
+        <button
+          class="ambience-toggle"
+          id="ambienceToggle"
+          type="button"
+          aria-pressed="false"
+        >
+          <span id="ambienceIcon" aria-hidden="true">▶</span>
+          <span id="ambienceLabel">Play ambience</span>
+        </button>
+      </div>
+
+      <label class="mini-label" for="ambienceVolume">VOLUME</label>
+
+      <input
+        class="ambience-volume"
+        id="ambienceVolume"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        value="0.25"
+        aria-label="Ambience volume"
+      >
+    </section>
+
+    <!-- Sidebar footer -->
+    <div class="sidebar-bottom">
+      <button
+        class="theme-toggle"
+        id="themeToggle"
+        type="button"
+        aria-pressed="false"
+      >
+        <span id="themeIcon" aria-hidden="true">☾</span>
+        <span id="themeLabel">Dark mode</span>
       </button>
 
-      <label for="volumeSlider">Volume</label>
-      <input type="range" id="volumeSlider" min="0" max="100" value="35">
+      <p class="mini-label">made for softer moments ♡</p>
     </div>
-
-    <!-- Theme button: JavaScript toggles a class on the page to switch between light and dark colour variables. aria-pressed communicates the toggle state to assistive technology. -->
-    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
-      <span class="theme-icon">☾</span>
-      <span id="themeText">Night mode</span>
-    </button>
   </aside>
 
-  <!-- MOBILE NAVIGATION: This button opens/closes the sidebar on smaller screens. aria-expanded is updated by JavaScript to reflect its current state. -->
-  <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation" aria-expanded="false">
+  <!-- Mobile navigation button -->
+  <button
+    class="mobile-menu"
+    id="mobileMenu"
+    type="button"
+    aria-label="Open navigation"
+    aria-expanded="false"
+    aria-controls="sidebar"
+  >
     <span></span>
     <span></span>
   </button>
 
-  <main class="main-content">
-    <!-- HERO / FIRST IMPRESSION: Introduces the concept and gives users two clear paths into the experience. The orb is an interactive button, not just decoration. -->
-    <section class="hero section" id="home">
+  <main class="main-content" id="mainContent">
+
+    <!-- Hero -->
+    <section class="hero section" id="home" aria-labelledby="heroTitle">
       <div class="hero-copy">
-        <p class="eyebrow">A SPACE THAT MOVES AT YOUR PACE</p>
-        <h1>Take a breath.<br><em>Find your soft space.</em></h1>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR LITTLE SENSORY SANCTUARY</p>
+
+        <h1 id="heroTitle">
+          A softer place<br>
+          <em>to land.</em>
+        </h1>
+
         <p class="hero-description">
-          A little corner of the internet to slow down, let go, and reconnect with yourself.
+          A tiny world to drift, breathe, and reset.
         </p>
 
         <div class="hero-actions">
-          <a href="#explore" class="primary-button">Find your moment <span>↗</span></a>
-          <a href="#playground" class="secondary-button">Explore the space</a>
+          <a href="#explore" class="primary-button">
+            Find your moment ↘
+          </a>
+
+          <a href="#playground" class="secondary-button">
+            Explore the space
+          </a>
         </div>
+
+        <p class="mini-label" style="margin-top: 28px;">
+          A WORLD OF YOUR OWN  ✳︎
+        </p>
       </div>
 
-      <!-- Decorative composition. The hero orb has its own ID so JavaScript can respond when it is clicked. -->
-      <div class="hero-art" id="heroArt">
-        <div class="hero-orbit orbit-one"></div>
-        <div class="hero-orbit orbit-two"></div>
-        <button class="hero-orb" id="heroOrb" type="button" aria-label="Send a little ripple">
-          <span>✳</span>
+      <div class="hero-art" id="heroArt" aria-label="A playful floating character">
+        <div
+          class="hero-decoration"
+          style="width: 280px; height: 280px; background: #e8def6; top: 12%; left: 8%;"
+          aria-hidden="true"
+        ></div>
+
+        <div
+          class="hero-decoration"
+          style="width: 70px; height: 70px; background: #f3c5ad; top: 16%; right: 12%;"
+          aria-hidden="true"
+        ></div>
+
+        <button
+          class="hero-orb"
+          id="heroOrb"
+          type="button"
+          aria-label="Change the little character's message"
+        >
+          <span class="orb-face" aria-hidden="true">☻</span>
+          <span class="orb-message" id="orbMessage">take it easy ♡</span>
         </button>
-        <span class="hero-sparkle sparkle-one">✧</span>
-        <span class="hero-sparkle sparkle-two">✦</span>
-        <span class="hero-sparkle sparkle-three">·</span>
-        <p class="orb-caption">a moment just for you</p>
       </div>
     </section>
 
-    <!-- INTRODUCTION: Explains the purpose and tone of Soft Space before users choose an activity. This is primarily content and structure, not a dynamic interaction area. -->
-    <section class="intro section">
-      <div class="section-heading">
-        <p class="eyebrow">A GENTLE INVITATION</p>
-        <h2>There's no right way<br>to <em>feel better.</em></h2>
+    <!-- Introduction -->
+    <section class="intro section" id="intro" aria-labelledby="introTitle">
+      <div>
+        <span class="eyebrow">01 / A GENTLE BEGINNING</span>
+
+        <h2 class="section-title" id="introTitle">
+          Less noise.<br>
+          <em>More room.</em>
+        </h2>
       </div>
-      <div class="intro-copy">
-        <p>
-          Some days call for focus. Some need a deep breath. Others just need a little room to play.
+
+      <div>
+        <p class="section-copy">
+          A softer kind of screen. Made to be felt, not rushed.
         </p>
-        <p>
-          Soft Space gives you a few simple ways to pause and find what feels right for you, without pressure or expectations.
+
+        <p class="intro-note" style="margin-top: 24px;">
+          <strong>Take what you need.</strong><br>
+          Leave the rest.
         </p>
       </div>
     </section>
 
-    <!-- MODE SELECTION: Each card is a button carrying data-mode. JavaScript reads that value to switch the main stage into Focus, Breathe, or Ground mode. -->
-    <section class="explore section" id="explore">
-      <div class="section-top">
+    <!-- Explore modes -->
+    <section class="section" id="explore" aria-labelledby="exploreTitle">
+      <div class="explore-header">
         <div>
-          <p class="eyebrow">CHOOSE YOUR MOMENT</p>
-          <h2>What do you need <em>today?</em></h2>
+          <span class="eyebrow">02 / FIND YOUR MOMENT</span>
+
+          <h2 class="section-title" id="exploreTitle">
+            What do you need<br>
+            <em>right now?</em>
+          </h2>
         </div>
-        <p class="section-note">Follow what feels right.<br>There's no wrong choice.</p>
+
+        <p class="section-copy">
+          PICK YOUR MOOD
+        </p>
       </div>
 
       <div class="mode-grid">
-        <button class="mode-card focus-card" type="button" data-mode="focus">
-          <span class="mode-number">01 / FOCUS</span>
-          <span class="mode-art focus-art">
-            <span class="focus-sun"></span>
-            <span class="focus-line"></span>
-          </span>
-          <span class="mode-title">A little clarity</span>
-          <span class="mode-description">Make room for one thing at a time.</span>
-          <span class="mode-link">Find focus ↗</span>
+        <button class="mode-card focus" data-mode="focus" type="button">
+          <span class="mode-art" aria-hidden="true"></span>
+          <span class="mini-label">01 / FOCUS</span>
+          <h3>A little focus</h3>
+          <p>Slow the noise.</p>
         </button>
 
-        <button class="mode-card breathe-card" type="button" data-mode="breathe">
-          <span class="mode-number">02 / BREATHE</span>
-          <span class="mode-art breathe-art">
-            <span class="breathe-circle"></span>
-            <span class="breathe-circle circle-two"></span>
-          </span>
-          <span class="mode-title">A softer rhythm</span>
-          <span class="mode-description">Slow down and follow your breath.</span>
-          <span class="mode-link">Take a breath ↗</span>
+        <button class="mode-card breathe" data-mode="breathe" type="button">
+          <span class="mode-art" aria-hidden="true"></span>
+          <span class="mini-label">02 / BREATHE</span>
+          <h3>Find your rhythm</h3>
+          <p>Find your rhythm.</p>
         </button>
 
-        <button class="mode-card ground-card" type="button" data-mode="ground">
-          <span class="mode-number">03 / GROUND</span>
-          <span class="mode-art ground-art">
-            <span class="ground-stone stone-one"></span>
-            <span class="ground-stone stone-two"></span>
-            <span class="ground-stone stone-three"></span>
-          </span>
-          <span class="mode-title">A moment to play</span>
-          <span class="mode-description">Let your hands wander and reset.</span>
-          <span class="mode-link">Explore freely ↗</span>
+        <button class="mode-card ground" data-mode="ground" type="button">
+          <span class="mode-art" aria-hidden="true"></span>
+          <span class="mini-label">03 / GROUND</span>
+          <h3>Come back to earth</h3>
+          <p>Let your hands wander.</p>
         </button>
       </div>
     </section>
 
-    <!-- PLAYGROUND / MAIN INTERACTIVE STAGE: The stage is a shared container. JavaScript changes its data-mode and inserts the relevant controls into #controls. -->
-    <section class="playground section" id="playground">
-      <div class="section-top">
+    <!-- Interactive playground -->
+    <section
+      class="playground section"
+      id="playground"
+      aria-labelledby="stageTitle"
+    >
+      <div class="playground-header">
         <div>
-          <p class="eyebrow">YOUR PERSONAL CORNER</p>
-          <h2>Make yourself <em>at home.</em></h2>
+          <span class="eyebrow">03 / THE PLAYGROUND</span>
+
+          <h2 class="section-title" id="stageTitle">
+            Choose your<br>
+            <em>own rhythm.</em>
+          </h2>
+
+          <p class="section-copy" id="stageText">
+            Choose a feeling. Enter the space.
+          </p>
         </div>
-        <p class="section-note">Choose a mode above<br>or simply start here.</p>
+
+        <button class="stage-reset" id="resetSpace" type="button">
+          reset space ↺
+        </button>
       </div>
 
-      <!-- data-mode identifies the current experience. CSS uses it to show the right visual state, while JavaScript uses it to decide which interactions to run. -->
-      <div class="stage" id="stage" data-mode="ground">
-        <div class="stage-background">
-          <span class="stage-glow glow-one"></span>
-          <span class="stage-glow glow-two"></span>
-          <span class="stage-grain"></span>
-        </div>
+      <div
+        class="stage"
+        id="stage"
+        data-mode="ground"
+        aria-label="Interactive sensory space"
+      >
+        <div class="stage-cloud cloud-one" aria-hidden="true"></div>
+        <div class="stage-cloud cloud-two" aria-hidden="true"></div>
 
-        <!-- These accessible jelly buttons are draggable decorative objects in the general stage experience. Their labels describe the action for screen-reader users. -->
-        <button class="jelly jelly-lilac" type="button" aria-label="Move the lilac shape"></button>
-        <button class="jelly jelly-peach" type="button" aria-label="Move the peach shape"></button>
-        <button class="jelly jelly-yellow" type="button" aria-label="Move the yellow shape"></button>
+        <button
+          class="jelly jelly-lilac"
+          type="button"
+          aria-label="Move the lilac shape"
+        ></button>
 
-        <!-- BREATHING GUIDE: JavaScript updates the phase and countdown text, and animates the central circle to guide inhale/exhale timing. The live region announces changing guidance to assistive technology. -->
-        <div class="breath-guide" id="breathGuide">
-          <p class="guide-label">FOLLOW YOUR BREATH</p>
-          <div class="breath-visual" id="breathVisual">
-            <div class="breath-ring"></div>
-            <div class="breath-circle" id="breathCircle"></div>
+        <button
+          class="jelly jelly-peach"
+          type="button"
+          aria-label="Move the peach shape"
+        ></button>
+
+        <button
+          class="jelly jelly-green"
+          type="button"
+          aria-label="Move the green shape"
+        ></button>
+
+        <span class="stage-spark spark-a" aria-hidden="true">✦︎</span>
+        <span class="stage-spark spark-b" aria-hidden="true">✳︎</span>
+        <span class="stage-spark spark-c" aria-hidden="true">·</span>
+
+        <!-- Breathing guide -->
+        <div class="breath-guide" id="breathGuide" aria-live="polite">
+          <div class="breath-rings">
+            <div class="breath-ring outer" aria-hidden="true"></div>
+            <div class="breath-ring inner" aria-hidden="true"></div>
+            <div class="breath-orbit orbit-one" aria-hidden="true"><i></i></div>
+            <div class="breath-orbit orbit-two" aria-hidden="true"><i></i></div>
+            <div class="breath-circle" aria-hidden="true"></div>
           </div>
-          <p class="breath-phase" id="breathPhase" aria-live="polite">Ready?</p>
-          <p class="breath-count" id="breathCount">Find a comfortable position</p>
+
+          <div class="breath-label">
+            <span id="breathPhase">Ready</span>
+            <strong id="breathCount">Follow the circle</strong>
+          </div>
         </div>
 
-        <!-- FOCUS TIMER: The SVG circles form the progress ring. JavaScript updates #timerProgress as time passes and updates #timerText with the remaining time. -->
+        <!-- Focus timer -->
         <div class="focus-guide" id="focusGuide">
-          <p class="guide-label">A LITTLE TIME FOR YOU</p>
-          <div class="timer-wrap">
-            <svg class="timer-svg" viewBox="0 0 220 220" aria-hidden="true">
-              <circle class="timer-track" cx="110" cy="110" r="98"></circle>
-              <circle class="timer-progress" id="timerProgress" cx="110" cy="110" r="98"></circle>
+          <div class="focus-ring-wrap">
+            <svg
+              class="focus-progress"
+              viewBox="0 0 240 240"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle
+                class="focus-progress-track"
+                cx="120"
+                cy="120"
+                r="108"
+              ></circle>
+
+              <circle
+                class="focus-progress-value"
+                id="timerProgress"
+                cx="120"
+                cy="120"
+                r="108"
+              ></circle>
             </svg>
-            <div class="timer-content">
-              <span class="timer-label">TIME TO FOCUS</span>
-              <strong id="timerText">25:00</strong>
-              <span class="timer-subtitle">one thing at a time</span>
+
+            <div class="focus-center">
+              <span class="focus-caption">A LITTLE FOCUS</span>
+              <strong class="timer-text" id="timerText">25:00</strong>
+              <span class="focus-timer-note">one thing at a time</span>
             </div>
           </div>
-          <p class="focus-message" id="focusMessage">You can begin whenever you're ready.</p>
         </div>
 
-        <!-- Contextual hint: JavaScript can change this text to explain the interaction for the currently selected mode. -->
-        <div class="stage-hint" id="stageHint">
-          <span class="hint-sparkle">✧</span>
-          <span>Take your time. This space is yours.</span>
-        </div>
-      </div>
-
-      <!-- DYNAMIC CONTROLS: Intentionally empty in the HTML. JavaScript creates the correct buttons and settings for the active mode and inserts them here. -->
-      <div class="playground-controls" id="controls">
-      </div>
-    </section>
-
-    <!-- THOUGHT / DESIGN RATIONALE: A reflective section that communicates the idea behind the interface. It gives context to the experience rather than introducing another tool. -->
-    <section class="thoughts section" id="thoughts">
-      <div class="thought-art">
-        <span class="thought-orbit"></span>
-        <span class="thought-orbit orbit-two"></span>
-        <span class="thought-star">✳</span>
-        <span class="thought-dot dot-one"></span>
-        <span class="thought-dot dot-two"></span>
-      </div>
-      <div class="thought-copy">
-        <p class="eyebrow">A THOUGHT TO KEEP</p>
-        <h2>Rest is not a reward.<br><em>It's part of the process.</em></h2>
-        <p>
-          You don't need to earn a moment of stillness. Taking a pause is not falling behind. It's giving yourself the space to keep going.
+        <p class="stage-hint" id="stageHint">
+          Drag a shape, give it a little squeeze, or let it float.
         </p>
       </div>
+
+      <div class="playground-controls" id="controls">
+        <!-- JavaScript inserts mode controls here -->
+      </div>
     </section>
 
-    <!-- SELF-KINDNESS CARD: Presents a short supportive message. JavaScript can change the message when the user interacts with the button or heart. -->
-    <section class="pause-section section">
-      <div class="pause-card">
-        <span class="pause-decoration decoration-one">✳</span>
-        <span class="pause-decoration decoration-two">✧</span>
-        <p class="eyebrow">BEFORE YOU GO</p>
-        <h2>Give yourself a little<br><em>kindness today.</em></h2>
-        <p id="pauseMessage">You are allowed to take things one step at a time.</p>
-        <button class="pause-button" id="pauseButton" type="button">
-          <span id="pauseButtonText">Send myself some love</span>
-          <span class="pause-heart" id="pauseHeart">♡</span>
+    <div class="lower-feature-grid">
+    <!-- Thought behind the project -->
+    <section class="thoughts section" id="thoughts" aria-labelledby="thoughtTitle">
+      <div class="thought-art" aria-hidden="true">
+        <div class="thought-shape"></div>
+        <div class="thought-dot"></div>
+        <div class="thought-small"></div>
+      </div>
+
+      <div class="thought-content">
+        <span class="eyebrow">04 / A THOUGHT TO KEEP</span>
+
+        <h2 class="sr-only" id="thoughtTitle">A thought to keep</h2>
+
+        <blockquote>
+          Not everything<br>
+          needs to be fixed.
+        </blockquote>
+
+        <p>
+          A little less doing. A little more being.
+        </p>
+
+        <button class="thought-refresh" id="thoughtRefresh" type="button">
+          another softer thought <span aria-hidden="true">↗</span>
+        </button>
+        <p class="thought-caption">A small reminder to carry beyond this screen.</p>
+      </div>
+    </section>
+
+    <!-- A little pause -->
+    <section
+      class="pause-section section"
+      id="pause"
+      aria-labelledby="pauseMessage"
+    >
+      <div class="pause-content">
+        <span class="eyebrow">05 / A MOMENT OF SELF-KINDNESS</span>
+
+        <h2 id="pauseMessage" aria-live="polite">You deserve the kindness you give to others.</h2>
+
+        <p>Take a breath. Then tap for a gentle reminder.</p>
+
+        <button class="primary-button" id="kindnessButton" type="button">
+          give me a kind reminder ↗
+        </button>
+      </div>
+
+      <div class="pause-art" aria-hidden="true">
+        <div class="pause-orbit"></div>
+
+        <button
+          class="pause-heart"
+          id="pauseHeart"
+          type="button"
+          aria-label="Show me a kind reminder"
+        >
+          ♡
         </button>
       </div>
     </section>
 
-    <!-- CLOSING SECTION: Ends the experience with a gentle sign-off and a link back to the beginning. -->
-    <section class="closing section">
-      <p class="closing-mark">✳</p>
-      <p>Whenever you need it,</p>
-      <h2>your soft space<br>will be <em>here.</em></h2>
-      <a href="#home" class="back-top">Back to the beginning ↑</a>
+    </div>
+
+    <!-- Closing -->
+    <section class="closing section" id="closing" aria-labelledby="closingTitle">
+      <span class="eyebrow">UNTIL NEXT TIME</span>
+
+      <h2 id="closingTitle">
+        Take a little<br>
+        <em>softness with you.</em>
+      </h2>
+
+      <p>
+        A small world. Always here.
+      </p>
+
+      <a href="#home" class="primary-button">
+        Back to the beginning ↑
+      </a>
     </section>
 
-    <!-- FOOTER: Credits the project creator and identifies the course context. -->
+    <!-- Footer -->
     <footer class="footer">
-      <span>© 2026 Soft Space</span>
-      <span>Made with a little care ♡</span>
+      <a href="#home" class="brand" aria-label="Soft Space home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+
+        <span class="brand-text">
+          <strong>soft space</strong>
+          <span>a sensory sanctuary</span>
+        </span>
+      </a>
+
+      <p>Made with care by Kartika Kumala</p>
+      <p class="mini-label">CCT360 · Interactive Spaces</p>
+      <span aria-hidden="true">♡</span>
     </footer>
   </main>
 
-  <!-- Load JavaScript after the page markup so the elements above exist before the script attaches event listeners and initializes interactions. -->
+  <noscript>
+    <p>
+      Soft Space works best with JavaScript enabled.
+      You can still explore the page, but the interactive features will be unavailable.
+    </p>
+  </noscript>
+
   <script src="script.js"></script>
 </body>
 </html>
