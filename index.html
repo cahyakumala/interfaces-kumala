@@ -20,9 +20,8 @@
 
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
-
-    <a href="#home" class="brand">
-      <span class="brand-mark">✳</span>
+    <a href="#home" class="brand" aria-label="Soft Space home">
+      <span class="brand-mark" aria-hidden="true">✳</span>
       <span>soft space</span>
     </a>
 
@@ -30,22 +29,22 @@
 
     <nav class="side-nav" aria-label="Main navigation">
       <a href="#home" class="nav-link active">
-        <span class="nav-symbol">⌂</span>
+        <span class="nav-symbol" aria-hidden="true">⌂</span>
         <span>Home</span>
       </a>
 
       <a href="#explore" class="nav-link">
-        <span class="nav-symbol">✧</span>
+        <span class="nav-symbol" aria-hidden="true">✧</span>
         <span>Explore</span>
       </a>
 
       <a href="#playground" class="nav-link">
-        <span class="nav-symbol">◌</span>
+        <span class="nav-symbol" aria-hidden="true">◌</span>
         <span>My space</span>
       </a>
 
       <a href="#thoughts" class="nav-link">
-        <span class="nav-symbol">♡</span>
+        <span class="nav-symbol" aria-hidden="true">♡</span>
         <span>The thought</span>
       </a>
     </nav>
@@ -62,14 +61,13 @@
         another thought ↗
       </button>
 
-      <span class="reminder-decoration">✳</span>
+      <span class="reminder-decoration" aria-hidden="true">✳</span>
     </div>
 
     <!-- Ambience -->
     <div class="ambience-card" id="ambienceCard">
       <div class="ambience-heading">
-        <span class="ambience-icon">♫</span>
-
+        <span class="ambience-icon" aria-hidden="true">♫</span>
         <div>
           <p class="ambience-title">Your ambience</p>
           <p class="ambience-subtitle">A little sound for your space</p>
@@ -77,7 +75,6 @@
       </div>
 
       <label class="sr-only" for="ambienceSelect">Choose ambience</label>
-
       <select id="ambienceSelect">
         <option value="rain">Gentle rain</option>
         <option value="waves">Soft waves</option>
@@ -87,7 +84,7 @@
       </select>
 
       <button class="ambience-play" id="ambienceToggle" type="button" aria-pressed="false">
-        <span id="ambienceIcon">▶</span>
+        <span id="ambienceIcon" aria-hidden="true">▶</span>
         <span id="ambienceLabel">Play ambience</span>
       </button>
 
@@ -99,13 +96,12 @@
 
     <div class="sidebar-bottom">
       <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
-        <span id="themeIcon">☾</span>
+        <span id="themeIcon" aria-hidden="true">☾</span>
         <span id="themeLabel">Night mode</span>
       </button>
 
       <p class="sidebar-note">made for softer moments ♡</p>
     </div>
-
   </aside>
 
   <!-- Mobile menu -->
@@ -126,7 +122,6 @@
 
     <!-- Hero -->
     <section class="hero section" id="home">
-
       <div class="hero-copy">
         <p class="eyebrow reveal">
           YOUR LITTLE SENSORY SANCTUARY
@@ -143,11 +138,11 @@
         </p>
 
         <a href="#explore" class="hero-link reveal">
-          find your moment <span>↘</span>
+          find your moment <span aria-hidden="true">↘</span>
         </a>
 
         <div class="hero-footnote reveal">
-          <span class="tiny-star">✳</span>
+          <span class="tiny-star" aria-hidden="true">✳</span>
           no rush. no pressure. just here.
         </div>
       </div>
@@ -162,9 +157,9 @@
           <span id="orbMessage">take it<br>easy ♡</span>
         </button>
 
-        <span class="hero-star star-one">✦</span>
-        <span class="hero-star star-two">✳</span>
-        <span class="hero-star star-three">·</span>
+        <span class="hero-star star-one" aria-hidden="true">✦</span>
+        <span class="hero-star star-two" aria-hidden="true">✳</span>
+        <span class="hero-star star-three" aria-hidden="true">·</span>
 
         <div class="hero-art-note">
           <span>01</span>
@@ -176,15 +171,13 @@
         <span>SCROLL A LITTLE</span>
         <span class="scroll-line"></span>
       </div>
-
     </section>
 
     <!-- Introduction -->
     <section class="intro-section section" id="intro">
-
       <div class="intro-top reveal">
         <span class="section-number">01 / A GENTLE BEGINNING</span>
-        <span class="intro-decoration">✳</span>
+        <span class="intro-decoration" aria-hidden="true">✳</span>
       </div>
 
       <div class="intro-content">
@@ -204,12 +197,10 @@
         <span>take what you need</span>
         <span>leave the rest ♡</span>
       </div>
-
     </section>
 
     <!-- Explore -->
     <section class="explore-section section" id="explore">
-
       <div class="section-heading reveal">
         <div>
           <span class="section-number">02 / FIND YOUR MOMENT</span>
@@ -223,14 +214,13 @@
       </div>
 
       <div class="mode-grid">
-
         <button class="mode-card focus-card reveal" data-mode="focus" type="button">
           <span class="mode-card-top">
             <span class="mode-number">01</span>
-            <span class="mode-arrow">↗</span>
+            <span class="mode-arrow" aria-hidden="true">↗</span>
           </span>
 
-          <span class="mode-art focus-art">
+          <span class="mode-art focus-art" aria-hidden="true">
             <span class="focus-art-ring"></span>
             <span class="focus-art-dot"></span>
           </span>
@@ -244,10 +234,10 @@
         <button class="mode-card breathe-card reveal" data-mode="breathe" type="button">
           <span class="mode-card-top">
             <span class="mode-number">02</span>
-            <span class="mode-arrow">↗</span>
+            <span class="mode-arrow" aria-hidden="true">↗</span>
           </span>
 
-          <span class="mode-art breathe-art">
+          <span class="mode-art breathe-art" aria-hidden="true">
             <span class="breathe-art-circle"></span>
             <span class="breathe-art-circle circle-small"></span>
           </span>
@@ -261,10 +251,10 @@
         <button class="mode-card ground-card reveal" data-mode="ground" type="button">
           <span class="mode-card-top">
             <span class="mode-number">03</span>
-            <span class="mode-arrow">↗</span>
+            <span class="mode-arrow" aria-hidden="true">↗</span>
           </span>
 
-          <span class="mode-art ground-art">
+          <span class="mode-art ground-art" aria-hidden="true">
             <span class="ground-blob blob-one"></span>
             <span class="ground-blob blob-two"></span>
             <span class="ground-blob blob-three"></span>
@@ -275,19 +265,16 @@
             Play, touch, and let your mind wander.
           </span>
         </button>
-
       </div>
 
       <div class="explore-footer reveal">
-        <span>✳</span>
+        <span aria-hidden="true">✳</span>
         <p>Choose what feels right. You can always change your mind.</p>
       </div>
-
     </section>
 
     <!-- Interactive playground -->
     <section class="playground-section section" id="playground">
-
       <div class="section-heading reveal">
         <div>
           <span class="section-number">03 / YOUR PERSONAL SPACE</span>
@@ -301,7 +288,6 @@
       </div>
 
       <div class="playground-card reveal">
-
         <div class="playground-header">
           <div>
             <span class="playground-status">
@@ -321,18 +307,17 @@
         </div>
 
         <div class="playground-stage" id="stage" data-mode="ground">
-
           <!-- Grounding shapes -->
-          <div class="stage-cloud cloud-one"></div>
-          <div class="stage-cloud cloud-two"></div>
+          <div class="stage-cloud cloud-one" aria-hidden="true"></div>
+          <div class="stage-cloud cloud-two" aria-hidden="true"></div>
 
           <button class="jelly jelly-lilac" type="button" aria-label="Squish the lilac shape"></button>
           <button class="jelly jelly-peach" type="button" aria-label="Squish the peach shape"></button>
           <button class="jelly jelly-green" type="button" aria-label="Squish the green shape"></button>
 
-          <span class="stage-spark spark-a">✦</span>
-          <span class="stage-spark spark-b">✳</span>
-          <span class="stage-spark spark-c">·</span>
+          <span class="stage-spark spark-a" aria-hidden="true">✦</span>
+          <span class="stage-spark spark-b" aria-hidden="true">✳</span>
+          <span class="stage-spark spark-c" aria-hidden="true">·</span>
 
           <!-- Breathing guide -->
           <div class="breath-guide" id="breathGuide" aria-live="polite">
@@ -365,9 +350,8 @@
           </div>
 
           <div class="stage-hint" id="stageHint">
-            <span>✦</span> give something a little squeeze
+            <span aria-hidden="true">✦</span> give something a little squeeze
           </div>
-
         </div>
 
         <div class="playground-controls" id="controls">
@@ -380,34 +364,29 @@
             shuffle shapes ↗
           </button>
         </div>
-
       </div>
 
       <div class="playground-note reveal">
-        <span class="note-symbol">♡</span>
+        <span class="note-symbol" aria-hidden="true">♡</span>
         <p>
           This space doesn't ask you to be productive.
           It's here for the moments in between.
         </p>
       </div>
-
     </section>
 
     <!-- Thought behind the project -->
     <section class="thought-section section" id="thoughts">
-
       <div class="thought-top reveal">
         <span class="section-number">04 / THE THOUGHT BEHIND IT</span>
-        <span class="thought-star">✳</span>
+        <span class="thought-star" aria-hidden="true">✳</span>
       </div>
 
       <div class="thought-layout">
-
-        <div class="thought-art reveal" id="thoughtArt">
+        <div class="thought-art reveal" id="thoughtArt" aria-hidden="true">
           <div class="thought-sun"></div>
           <div class="thought-cloud thought-cloud-one"></div>
           <div class="thought-cloud thought-cloud-two"></div>
-
           <span class="thought-art-text">soft<br>enough</span>
           <span class="thought-art-spark">✦</span>
         </div>
@@ -431,27 +410,22 @@
 
           <span class="thought-signature">a small experiment in being gentle ♡</span>
         </div>
-
       </div>
-
     </section>
 
     <!-- A little pause -->
     <section class="pause-section section" id="pause">
-
       <div class="pause-content reveal">
         <span class="section-number">05 / A LITTLE PAUSE</span>
 
-        <div class="pause-art" id="pauseArt">
+        <div class="pause-art" id="pauseArt" aria-hidden="true">
           <div class="pause-orbit"></div>
           <div class="pause-heart" id="pauseHeart">♡</div>
           <span class="pause-star pause-star-one">✦</span>
           <span class="pause-star pause-star-two">✳</span>
         </div>
 
-        <h2 id="pauseMessage">
-          You are here.
-        </h2>
+        <h2 id="pauseMessage">You are here.</h2>
 
         <p>
           That is enough for this moment.
@@ -461,13 +435,11 @@
           stay a little longer ↗
         </button>
       </div>
-
     </section>
 
     <!-- Closing -->
     <section class="closing-section section" id="closing">
-
-      <div class="closing-art reveal">
+      <div class="closing-art reveal" aria-hidden="true">
         <span class="closing-star">✳</span>
         <span class="closing-orb"></span>
         <span class="closing-star star-left">✦</span>
@@ -490,25 +462,22 @@
           back to the beginning ↑
         </a>
       </div>
-
     </section>
 
     <!-- Footer -->
     <footer class="site-footer">
       <div class="footer-brand">
-        <span class="brand-mark">✳</span>
+        <span class="brand-mark" aria-hidden="true">✳</span>
         <span>soft space</span>
       </div>
 
       <p>Made with a little care by Kartika Kumala</p>
       <p class="footer-course">CCT360 · Interactive Spaces</p>
-
-      <span class="footer-heart">♡</span>
+      <span class="footer-heart" aria-hidden="true">♡</span>
     </footer>
 
   </main>
 
   <script src="script.js"></script>
-
 </body>
 </html>
