@@ -2475,3 +2475,394 @@ section {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================
+   SOFT SPACE — INTERACTION & LAYOUT FIXES
+========================================= */
+
+/* SIDEBAR — prevent clipped brand and controls */
+.sidebar {
+  padding: 28px 20px 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+.brand {
+  width: 100%;
+  min-width: 0;
+  gap: 11px;
+  margin-bottom: 38px;
+}
+
+.brand-mark {
+  flex: 0 0 42px;
+}
+
+.brand-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-bottom {
+  margin-top: 35px;
+  padding-bottom: 4px;
+}
+
+.reminder-card,
+.ambience-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.ambience-heading {
+  gap: 8px;
+}
+
+.ambience-heading strong {
+  min-width: 0;
+}
+
+.ambience-select {
+  min-width: 0;
+  font-size: 12px;
+}
+
+.ambience-actions {
+  flex-wrap: wrap;
+}
+
+.ambience-toggle {
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.ambience-volume {
+  cursor: pointer;
+}
+
+
+/* PLAYGROUND — cleaner scene layout */
+.stage {
+  min-height: 460px;
+  border-radius: 30px;
+}
+
+.stage[data-mode="breathe"],
+.stage[data-mode="focus"] {
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(255, 255, 255, 0.72),
+      transparent 42%
+    ),
+    linear-gradient(145deg, #f0eafa, #f8e9e0 55%, #e8efe4);
+}
+
+.dark-mode .stage[data-mode="breathe"],
+.dark-mode .stage[data-mode="focus"] {
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(255, 255, 255, 0.04),
+      transparent 42%
+    ),
+    linear-gradient(145deg, #342e40, #3d3036 55%, #2c382f);
+}
+
+/* Make the stage heading/text feel like part of the scene */
+#stageTitle {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  z-index: 5;
+  width: min(90%, 520px);
+  color: var(--text);
+  font-family: "Playfair Display", serif;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  transform: translateX(-50%);
+  animation: stageTextEnter 0.65s ease both;
+}
+
+#stageText {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  z-index: 5;
+  width: min(88%, 430px);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  transform: translateX(-50%);
+  animation: stageTextEnter 0.8s ease both;
+}
+
+@keyframes stageTextEnter {
+  from {
+    opacity:  0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+
+/* BREATHING — JS controls the actual inhale/exhale scale */
+.breath-guide {
+  gap: 18px;
+  padding: 95px 20px 55px;
+}
+
+.breath-rings {
+  width: min(270px, 70vw);
+  flex-shrink: 0;
+}
+
+.breath-ring {
+  pointer-events: none;
+}
+
+.breath-circle {
+  width: clamp(125px, 16vw, 160px);
+  transform: scale(1);
+  animation: none !important;
+  will-change: transform;
+  transform-origin: center;
+  transition: box-shadow 0.4s ease;
+}
+
+.breath-circle::after {
+  pointer-events: none;
+}
+
+.breath-text {
+  font-size: clamp(19px, 2.5vw, 24px);
+  text-align: center;
+}
+
+.breath-instruction {
+  min-height: 62px;
+}
+
+.breath-phase {
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.25;
+}
+
+.breath-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* FOCUS TIMER — centered, balanced and readable */
+.focus-guide {
+  padding: 70px 20px 50px;
+}
+
+.focus-progress {
+  width: clamp(220px, 32vw, 275px);
+  height: auto;
+  flex-shrink: 0;
+}
+
+.focus-progress-track,
+.focus-progress-value {
+  stroke-width: 7;
+}
+
+.focus-center {
+  width: 180px;
+  max-width: 80%;
+}
+
+.timer-text {
+  margin-top: 7px;
+  font-size: clamp(38px, 5vw, 52px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.focus-caption {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+}
+
+.focus-note {
+  max-width: 160px;
+  line-height: 1.5;
+}
+
+
+/* DYNAMIC CONTROLS — consistent button system */
+.controls {
+  position: relative;
+  z-index: 12;
+  min-height: 80px;
+  gap: 9px;
+  padding: 18px 10px 22px;
+}
+
+.control-button {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 13px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.control-button:active {
+  transform: scale(0.97);
+}
+
+.control-button.primary {
+  box-shadow: 0 7px 18px rgba(118, 98, 167, 0.16);
+}
+
+.control-input {
+  min-height: 42px;
+  width: 82px;
+  font-size: 13px;
+}
+
+.controls select,
+.controls input {
+  font: inherit;
+}
+
+
+/* GROUNDING — make draggable objects feel responsive */
+.jelly {
+  will-change: transform, translate;
+}
+
+.jelly:focus-visible {
+  outline: 3px solid var(--accent-dark);
+  outline-offset: 5px;
+}
+
+
+/* HERO — refined floating circle */
+.hero-orb {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.orb-message {
+  animation: stageTextEnter 0.5s ease both;
+}
+
+
+/* MOBILE */
+@media (max-width: 700px) {
+  .sidebar {
+    padding: 24px 20px;
+  }
+
+  .brand {
+    margin-bottom: 30px;
+  }
+
+  .stage {
+    min-height: 430px;
+    border-radius: 24px;
+  }
+
+  #stageTitle {
+    top: 24px;
+    font-size: 24px;
+  }
+
+  #stageText {
+    top: 63px;
+    font-size: 12px;
+  }
+
+  .breath-guide {
+    padding: 85px 12px 55px;
+    gap: 12px;
+  }
+
+  .breath-rings {
+    width: min(230px, 66vw);
+  }
+
+  .breath-circle {
+    width: 128px;
+  }
+
+  .breath-instruction {
+    min-height: 58px;
+  }
+
+  .focus-guide {
+    padding: 75px 12px 45px;
+  }
+
+  .focus-progress {
+    width: min(240px, 68vw);
+  }
+
+  .timer-text {
+    font-size: 42px;
+  }
+
+  .controls {
+    gap: 8px;
+    padding: 15px 0 20px;
+  }
+
+  .control-button {
+    min-height: 40px;
+    padding: 0 13px;
+    font-size: 11px;
+  }
+
+  .control-input {
+    width: 72px;
+    min-height: 40px;
+  }
+
+  .stage-hint {
+    bottom: 14px;
+    font-size: 10px;
+  }
+}
+
+
+/* ACCESSIBILITY — reduce motion when requested */
+@media (prefers-reduced-motion: reduce) {
+  .hero-orb,
+  .hero-decoration,
+  .jelly,
+  .stage-cloud,
+  .stage-spark,
+  .thought-shape,
+  .thought-dot,
+  .thought-small,
+  .pause-heart {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  #stageTitle,
+  #stageText,
+  .orb-message {
+    animation: none !important;
+  }
+
+  .control-button,
+  .nav-link,
+  .mode-card {
+    transition-duration: 0.01ms !important;
+  }
+}
+
