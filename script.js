@@ -783,7 +783,7 @@ document.addEventListener("DOMContentLoaded", () => {
     activeSensoryTool=tool;
     if(stage)stage.dataset.toy=tool;
     if(stageHint)stageHint.textContent=sensoryTools[tool].hint;
-    $(".sensory-tool-button").forEach(button=>{
+    controls?.querySelectorAll(".sensory-tool-button").forEach(button=>{
       const active=button.dataset.toy===tool;
       button.classList.toggle("active",active);
       button.setAttribute("aria-pressed",String(active));
