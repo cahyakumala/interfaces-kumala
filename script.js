@@ -157,6 +157,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (targetId) {
         setActiveNav(targetId);
+        // "My space" always opens the usable Grounding studio,
+        // even if the visitor was previously in breathing or focus mode.
+        if (targetId === "playground") {
+          setMode("ground");
+        }
       }
     });
   });
@@ -2108,6 +2113,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
 
   function initializeSoftSpace() {
+    // Put the activity selector before the interactive stage so it is
+    // immediately visible, rather than hidden below a tall canvas.
+    if (controls && stage && controls.parentNode === stage.parentNode) {
+      stage.parentNode.insertBefore(controls, stage);
+    }
+
     updateAmbienceButton();
     updateTimerDisplay();
     updateTimerRing();
