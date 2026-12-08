@@ -475,42 +475,359 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+
+  // ==========================================
+  // SENSORY PLAYGROUND — FOUR REAL TOOLS
+  // ==========================================
+
+  const sensoryTools = {
+    garden: { label: "Zen garden", hint: "Drag through the sand. Place and move stones." },
+    bubbles: { label: "Bubble wrap", hint: "Pop each bubble. Swipe across a whole row." },
+    stress: { label: "Stress ball", hint: "Press and hold to squeeze. Drag and release to toss." },
+    cradle: { label: "Newton's cradle", hint: "Pull a ball back, then release the motion." }
+  };
+  let activeSensoryTool = "garden";
+  let sensoryCanvas = null;
+  let sensoryContext = null;
+  let sensoryFrame = 0;
+  let sensoryWidth = 0;
+  let sensoryHeight = 0;
+  let sensoryPointer = null;
+  let gardenStrokes = [];
+  let gardenStones = [{x:.25,y:.53,r:23},{x:.68,y:.42,r:29},{x:.55,y:.72,r:17}];
+  let bubblePops = new Set();
+  let stress = { x:.5, y:.52, scale:1, vx:0, vy:0, held:false, lastX:0, lastY:0 };
+  let cradle = { angles:[0,0,0,0,0], velocities:[0,0,0,0,0], impacts:0, dragging:-1 };
+
+  function setupSensoryCanvas() {
+    if (!stage || sensoryCanvas) return;
+    sensoryCanvas = document.createElement("canvas");
+    sensoryCanvas.className = "sensory-canvas";
+    sensoryCanvas.id = "sensoryCanvas";
+    sensoryCanvas.setAttribute("aria-label", "Interactive sensory playground. Use pointer or touch to interact.");
+    sensoryCanvas.setAttribute("role", "img");
+    stage.appendChild(sensoryCanvas);
+    sensoryContext = sensoryCanvas.getContext("2d");
+    resizeSensoryCanvas();
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(resizeSensoryCanvas).observe(stage);
+    } else {
+      window.addEventListener("resize", resizeSensoryCanvas);
+    }
+    sensoryCanvas.addEventListener("pointerdown", sensoryPointerDown);
+    sensoryCanvas.addEventListener("pointermove", sensoryPointerMove);
+    sensoryCanvas.addEventListener("pointerup", sensoryPointerUp);
+    sensoryCanvas.addEventListener("pointercancel", sensoryPointerUp);
+    sensoryCanvas.addEventListener("pointerleave", (event) => {
+      if (sensoryPointer && event.pointerType === "mouse") sensoryPointerUp(event);
+    });
+    drawSensoryScene();
+  }
+
+  function resizeSensoryCanvas() {
+    if (!sensoryCanvas || !stage) return;
+    const rect = stage.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    sensoryWidth = rect.width;
+    sensoryHeight = rect.height;
+    sensoryCanvas.width = Math.round(rect.width * ratio);
+    sensoryCanvas.height = Math.round(rect.height * ratio);
+    sensoryCanvas.style.width = rect.width + "px";
+    sensoryCanvas.style.height = rect.height + "px";
+    sensoryContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+    drawSensoryScene();
+  }
+
+  function pointerPosition(event) {
+    const rect = sensoryCanvas.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+  function sensoryPointerDown(event) {
+    if (currentMode !== "ground" || isPaused) return;
+    event.preventDefault();
+    sensoryCanvas.setPointerCapture(event.pointerId);
+    const p = pointerPosition(event);
+    sensoryPointer = { ...p, lastX:p.x, lastY:p.y, id:event.pointerId };
+
+    if (activeSensoryTool === "garden") {
+      const stoneIndex = gardenStones.findIndex(stone => Math.hypot(p.x-stone.x*sensoryWidth,p.y-stone.y*sensoryHeight) < stone.r+12);
+      if (stoneIndex >= 0) sensoryPointer.stoneIndex = stoneIndex;
+      else gardenStrokes.push([{x:p.x,y:p.y}]);
+    } else if (activeSensoryTool === "bubbles") {
+      popBubbleAt(p.x,p.y);
+    } else if (activeSensoryTool === "stress") {
+      stress.held = true;
+      stress.lastX = p.x; stress.lastY = p.y;
+      stress.scale = .82;
+      stress.vx = 0; stress.vy = 0;
+      playSoftTick(180, .025);
+    } else if (activeSensoryTool === "cradle") {
+      const index = nearestCradleBall(p.x,p.y);
+      cradle.dragging = index;
+      if (index >= 0) cradle.angles[index] = Math.max(-.75, Math.min(.75,(p.x - sensoryWidth/2) / 150));
+    }
+    drawSensoryScene();
+  }
+
+  function sensoryPointerMove(event) {
+    if (!sensoryPointer || sensoryPointer.id !== event.pointerId) return;
+    const p = pointerPosition(event);
+    if (activeSensoryTool === "garden") {
+      if (sensoryPointer.stoneIndex !== undefined) {
+        const stone = gardenStones[sensoryPointer.stoneIndex];
+        stone.x = Math.max(.08,Math.min(.92,p.x/sensoryWidth));
+        stone.y = Math.max(.16,Math.min(.84,p.y/sensoryHeight));
+      } else {
+        const stroke = gardenStrokes[gardenStrokes.length-1];
+        stroke.push({x:p.x,y:p.y});
+        if (stroke.length > 240) stroke.shift();
+      }
+    } else if (activeSensoryTool === "bubbles") {
+      popBubbleAt(p.x,p.y);
+    } else if (activeSensoryTool === "stress" && stress.held) {
+      stress.x = p.x/sensoryWidth;
+      stress.y = p.y/sensoryHeight;
+      stress.vx = (p.x-sensoryPointer.lastX)*.08;
+      stress.vy = (p.y-sensoryPointer.lastY)*.08;
+      stress.scale = Math.max(.68, .9 - Math.min(18,Math.hypot(stress.vx,stress.vy))*.008);
+    } else if (activeSensoryTool === "cradle" && cradle.dragging >= 0) {
+      const index = cradle.dragging;
+      cradle.angles[index] = Math.max(-.85,Math.min(.85,(p.x - (sensoryWidth/2 + (index-2)*43))/150));
+    }
+    sensoryPointer.lastX = p.x; sensoryPointer.lastY = p.y;
+    drawSensoryScene();
+  }
+
+  function sensoryPointerUp(event) {
+    if (!sensoryPointer) return;
+    if (activeSensoryTool === "stress") {
+      stress.held = false;
+      stress.vx *= 1.9;
+      stress.vy *= 1.9;
+      playSoftTick(260, .035);
+    }
+    if (activeSensoryTool === "cradle" && cradle.dragging >= 0) {
+      const i = cradle.dragging;
+      cradle.velocities[i] = -cradle.angles[i] * 2.8;
+      cradle.impacts++;
+    }
+    cradle.dragging = -1;
+    sensoryPointer = null;
+    drawSensoryScene();
+  }
+
+  function popBubbleAt(x,y) {
+    const cols = 11, rows = 6;
+    const gapX = sensoryWidth/(cols+1), gapY = (sensoryHeight-120)/(rows+1);
+    const col = Math.round(x/gapX)-1;
+    const row = Math.round((y-58)/gapY)-1;
+    if (col<0 || col>=cols || row<0 || row>=rows) return;
+    const key = row*cols+col;
+    if (!bubblePops.has(key)) {
+      bubblePops.add(key);
+      playSoftTick(420 + (key%5)*65, .018);
+    }
+  }
+
+  function nearestCradleBall(x,y) {
+    let best=-1, distance=Infinity;
+    for(let i=0;i<5;i++){
+      const bx=sensoryWidth/2+(i-2)*43+Math.sin(cradle.angles[i])*145;
+      const by=105+Math.cos(cradle.angles[i])*145;
+      const d=Math.hypot(x-bx,y-by);
+      if(d<distance && d<42){distance=d;best=i;}
+    }
+    return best;
+  }
+
+  let sensoryAudio = null;
+  function playSoftTick(frequency=440, volume=.02) {
+    try {
+      const AudioClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioClass) return;
+      sensoryAudio ||= new AudioClass();
+      if(sensoryAudio.state==="suspended") sensoryAudio.resume();
+      const osc=sensoryAudio.createOscillator(), gain=sensoryAudio.createGain();
+      osc.type="sine"; osc.frequency.setValueAtTime(frequency,sensoryAudio.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(90,frequency*.65),sensoryAudio.currentTime+.11);
+      gain.gain.setValueAtTime(volume,sensoryAudio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,sensoryAudio.currentTime+.13);
+      osc.connect(gain);gain.connect(sensoryAudio.destination);
+      osc.start();osc.stop(sensoryAudio.currentTime+.14);
+    }catch(error){}
+  }
+
+  function drawSensoryScene() {
+    if (!sensoryContext || !sensoryCanvas) return;
+    const ctx=sensoryContext,w=sensoryWidth,h=sensoryHeight;
+    ctx.clearRect(0,0,w,h);
+    if(activeSensoryTool==="garden") drawZenGarden(ctx,w,h);
+    if(activeSensoryTool==="bubbles") drawBubbleWrap(ctx,w,h);
+    if(activeSensoryTool==="stress") drawStressBall(ctx,w,h);
+    if(activeSensoryTool==="cradle") drawNewtonCradle(ctx,w,h);
+  }
+
+  function drawZenGarden(ctx,w,h) {
+    const bg=ctx.createLinearGradient(0,0,w,h);
+    bg.addColorStop(0,"#f2e4d5");bg.addColorStop(.55,"#eadacb");bg.addColorStop(1,"#e1d5c9");
+    ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+    for(let y=22;y<h;y+=16){
+      ctx.beginPath();ctx.strokeStyle="rgba(151,123,101,.12)";ctx.lineWidth=1;
+      ctx.moveTo(0,y);
+      for(let x=0;x<=w;x+=12) ctx.lineTo(x,y+Math.sin(x*.018+y*.027)*2);
+      ctx.stroke();
+    }
+    gardenStrokes.forEach(stroke=>{
+      if(stroke.length<2)return;
+      ctx.beginPath();ctx.moveTo(stroke[0].x,stroke[0].y);
+      stroke.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.strokeStyle="rgba(126,99,81,.52)";ctx.lineWidth=3;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
+      ctx.beginPath();ctx.moveTo(stroke[0].x,stroke[0].y+5);
+      stroke.slice(1).forEach(p=>ctx.lineTo(p.x,p.y+5));
+      ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;ctx.stroke();
+    });
+    gardenStones.forEach((stone,i)=>{
+      const x=stone.x*w,y=stone.y*h;
+      ctx.save();ctx.translate(x,y);ctx.rotate(i*.3);
+      ctx.shadowColor="rgba(76,61,51,.25)";ctx.shadowBlur=18;ctx.shadowOffsetY=8;
+      const g=ctx.createLinearGradient(-stone.r,-stone.r,stone.r,stone.r);
+      g.addColorStop(0,"#a9a6a0");g.addColorStop(.5,"#777a78");g.addColorStop(1,"#555c5b");
+      ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,stone.r*1.25,stone.r*.83,0,0,Math.PI*2);ctx.fill();
+      ctx.shadowColor="transparent";ctx.fillStyle="rgba(255,255,255,.28)";
+      ctx.beginPath();ctx.ellipse(-stone.r*.25,-stone.r*.28,stone.r*.35,stone.r*.13,-.3,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    });
+    ctx.fillStyle="rgba(84,68,58,.55)";ctx.font="600 10px 'DM Sans',sans-serif";ctx.letterSpacing="3px";ctx.fillText("DRAG TO RAKE  ·  MOVE THE STONES",26,h-26);
+  }
+
+  function drawBubbleWrap(ctx,w,h) {
+    const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#e8e0f2");bg.addColorStop(1,"#f6e5df");
+    ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+    const cols=11,rows=6,gapX=w/(cols+1),gapY=(h-120)/(rows+1);
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const key=r*cols+c,x=(c+1)*gapX,y=58+(r+1)*gapY, popped=bubblePops.has(key);
+      ctx.save();ctx.translate(x,y);
+      if(popped){
+        ctx.fillStyle="rgba(147,126,169,.12)";ctx.beginPath();ctx.ellipse(0,3,14,7,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="rgba(147,126,169,.25)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.stroke();
+      }else{
+        const g=ctx.createRadialGradient(-5,-6,2,0,0,19);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(.45,"rgba(255,255,255,.65)");g.addColorStop(1,"rgba(175,151,202,.38)");
+        ctx.fillStyle=g;ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fill();ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.fillStyle="rgba(94,77,112,.58)";ctx.font="600 10px 'DM Sans',sans-serif";ctx.letterSpacing="3px";ctx.fillText(`${bubblePops.size} / 66 POPPED`,26,h-26);
+  }
+
+  function drawStressBall(ctx,w,h) {
+    const bg=ctx.createRadialGradient(w*.5,h*.45,30,w*.5,h*.5,Math.max(w,h)*.7);
+    bg.addColorStop(0,"#f7e8df");bg.addColorStop(1,"#dcd6eb");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+    const x=stress.x*w,y=stress.y*h,r=Math.min(130,w*.19)*stress.scale;
+    ctx.save();ctx.translate(x,y);ctx.scale(1,stress.scale*.94);
+    ctx.shadowColor="rgba(100,76,120,.22)";ctx.shadowBlur=42;ctx.shadowOffsetY=22;
+    const g=ctx.createRadialGradient(-r*.38,-r*.48,r*.06,0,0,r*1.25);
+    g.addColorStop(0,"#fff8f3");g.addColorStop(.35,"#e9c4d7");g.addColorStop(.75,"#b9a4d2");g.addColorStop(1,"#8875a8");
+    ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,r,r*.88,stress.held?-.12:0,0,Math.PI*2);ctx.fill();
+    ctx.shadowColor="transparent";ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(-r*.22,-r*.3,r*.36,r*.12,-.4,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle="rgba(90,73,109,.62)";ctx.font="600 10px 'DM Sans',sans-serif";ctx.letterSpacing="3px";ctx.textAlign="center";ctx.fillText(stress.held?"SQUEEZE...":"PRESS  /  HOLD  /  LET GO",w/2,h-28);ctx.textAlign="left";
+  }
+
+  function drawNewtonCradle(ctx,w,h) {
+    const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#eee7f1");bg.addColorStop(1,"#e6e2df");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+    const cx=w/2,top=90,spacing=Math.min(48,w/8),length=Math.min(170,h*.38);
+    ctx.strokeStyle="rgba(91,78,101,.28)";ctx.lineWidth=5;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(cx-spacing*3,top);ctx.lineTo(cx+spacing*3,top);ctx.stroke();
+    for(let i=0;i<5;i++){
+      const angle=cradle.angles[i],x=cx+(i-2)*spacing+Math.sin(angle)*length,y=top+Math.cos(angle)*length;
+      ctx.strokeStyle="rgba(95,84,103,.42)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx+(i-2)*spacing,top);ctx.lineTo(x,y);ctx.stroke();
+      const g=ctx.createLinearGradient(x-18,y-18,x+18,y+18);g.addColorStop(0,"#fff");g.addColorStop(.3,"#c8c6c8");g.addColorStop(.7,"#7f8289");g.addColorStop(1,"#454a53");
+      ctx.fillStyle=g;ctx.shadowColor="rgba(64,58,69,.2)";ctx.shadowBlur=13;ctx.shadowOffsetY=7;ctx.beginPath();ctx.arc(x,y,19,0,Math.PI*2);ctx.fill();ctx.shadowColor="transparent";
+      ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x-5,y-6,5,Math.PI,Math.PI*1.7);ctx.stroke();
+    }
+    ctx.fillStyle="rgba(83,72,94,.55)";ctx.font="600 10px 'DM Sans',sans-serif";ctx.letterSpacing="3px";ctx.textAlign="center";ctx.fillText(`${cradle.impacts} RELEASES`,w/2,h-28);ctx.textAlign="left";
+  }
+
+  function animateSensory() {
+    if(currentMode==="ground" && !isPaused){
+      if(activeSensoryTool==="stress" && !stress.held){
+        stress.x += stress.vx/sensoryWidth;stress.y += stress.vy/sensoryHeight;
+        stress.vx *= .91;stress.vy *= .91;
+        if(stress.x<.2||stress.x>.8)stress.vx*=-.72;
+        if(stress.y<.2||stress.y>.8)stress.vy*=-.72;
+        stress.x=Math.max(.2,Math.min(.8,stress.x));stress.y=Math.max(.2,Math.min(.8,stress.y));
+        stress.scale += (1-stress.scale)*.12;
+      }
+      if(activeSensoryTool==="cradle" && cradle.dragging<0){
+        for(let i=0;i<5;i++){
+          cradle.velocities[i] += -cradle.angles[i]*.018;
+          cradle.velocities[i] *= .992;
+          cradle.angles[i] += cradle.velocities[i];
+          if(Math.abs(cradle.angles[i])<.002 && Math.abs(cradle.velocities[i])<.002){cradle.angles[i]=0;cradle.velocities[i]=0;}
+        }
+      }
+      drawSensoryScene();
+    }
+    sensoryFrame=requestAnimationFrame(animateSensory);
+  }
+
+  function selectSensoryTool(tool) {
+    if(!sensoryTools[tool])return;
+    activeSensoryTool=tool;
+    if(stage)stage.dataset.toy=tool;
+    if(stageHint)stageHint.textContent=sensoryTools[tool].hint;
+    $(".sensory-tool-button").forEach(button=>{
+      const active=button.dataset.toy===tool;
+      button.classList.toggle("active",active);
+      button.setAttribute("aria-pressed",String(active));
+    });
+    drawSensoryScene();
+  }
+
+  function renderSensoryControls() {
+    clearControls();
+    if(!controls)return;
+    const tabs=document.createElement("div");tabs.className="sensory-tool-tabs";tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Choose a sensory activity");
+    Object.entries(sensoryTools).forEach(([key,tool])=>{
+      const button=createButton(tool.label,"sensory-tool-button"+(key===activeSensoryTool?" active":""),()=>selectSensoryTool(key));
+      button.dataset.toy=key;button.setAttribute("aria-pressed",String(key===activeSensoryTool));tabs.appendChild(button);
+    });
+    controls.appendChild(tabs);
+    const actions=document.createElement("div");actions.className="sensory-actions";
+    if(activeSensoryTool==="garden"){
+      actions.appendChild(createButton("Add a stone +","control-button",()=>{gardenStones.push({x:.25+Math.random()*.5,y:.3+Math.random()*.45,r:13+Math.random()*13});drawSensoryScene();}));
+      actions.appendChild(createButton("Smooth sand ↺","control-button",()=>{gardenStrokes=[];drawSensoryScene();}));
+    }else if(activeSensoryTool==="bubbles"){
+      actions.appendChild(createButton("Pop all","control-button",()=>{bubblePops=new Set(Array.from({length:66},(_,i)=>i));drawSensoryScene();}));
+      actions.appendChild(createButton("Fresh sheet ↺","control-button",()=>{bubblePops.clear();drawSensoryScene();}));
+    }else if(activeSensoryTool==="stress"){
+      actions.appendChild(createButton("Let it settle ↺","control-button",()=>{stress={x:.5,y:.52,scale:1,vx:0,vy:0,held:false,lastX:0,lastY:0};drawSensoryScene();}));
+    }else{
+      actions.appendChild(createButton("Reset motion ↺","control-button",()=>{cradle={angles:[0,0,0,0,0],velocities:[0,0,0,0,0],impacts:0,dragging:-1};drawSensoryScene();}));
+    }
+    controls.appendChild(actions);
+  }
+
   // ==========================================
   // GROUNDING MODE
   // ==========================================
 
   function renderGroundControls() {
-    clearControls();
-
-    if (!controls) return;
-
-    controls.appendChild(
-      createButton(
-        "Shuffle the shapes ↗",
-        "control-button primary",
-        shuffleJellies
-      )
-    );
-
-    controls.appendChild(
-      createButton(
-        "A little reset",
-        "control-button",
-        resetGrounding
-      )
-    );
+    setupSensoryCanvas();
+    renderSensoryControls();
+    if (stage) stage.dataset.toy = activeSensoryTool;
+    if (!sensoryFrame) sensoryFrame = requestAnimationFrame(animateSensory);
   }
 
   function resetGrounding() {
-    $$(".jelly").forEach((jelly) => {
-      jelly.style.left = "";
-      jelly.style.top = "";
-      jelly.style.right = "";
-      jelly.style.bottom = "";
-      jelly.style.transform = "";
-      jelly.style.animationPlayState = "";
-      jelly.style.zIndex = "";
-    });
+    gardenStrokes = [];
+    gardenStones = [{x:.25,y:.53,r:23},{x:.68,y:.42,r:29},{x:.55,y:.72,r:17}];
+    bubblePops.clear();
+    stress = {x:.5,y:.52,scale:1,vx:0,vy:0,held:false,lastX:0,lastY:0};
+    cradle = {angles:[0,0,0,0,0],velocities:[0,0,0,0,0],impacts:0,dragging:-1};
+    drawSensoryScene();
   }
 
   function shuffleJellies() {
