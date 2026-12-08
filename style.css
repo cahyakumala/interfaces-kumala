@@ -1581,3 +1581,35 @@ body.dark-mode .thought-refresh:hover { color:#fff; }
     min-height: 500px;
   }
 }
+
+
+/* Let the sensory canvas fill the remaining desktop viewport */
+@media (min-width: 901px) {
+  .playground {
+    padding-top: 28px;
+    padding-bottom: 30px;
+  }
+  .playground-header {
+    margin-bottom: 8px;
+  }
+  .playground-header .section-title {
+    font-size: clamp(38px, 4.1vw, 56px);
+  }
+  .playground-controls {
+    padding-bottom: 8px;
+  }
+  .stage {
+    height: clamp(620px, 82vh, 820px);
+    min-height: 620px;
+    max-height: 820px;
+    width: 94%;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .stage {
+    height: 78vh;
+    min-height: 570px;
+    max-height: 680px;
+  }
+}
