@@ -1546,3 +1546,38 @@ body.dark-mode .thought-refresh:hover { color:#fff; }
   .lower-feature-grid > .pause-section { min-height:0; }
   .lower-feature-grid .thought-art { min-height:170px; }
 }
+
+
+/* Final desktop composition: let the sensory canvas own the viewport */
+@media (min-width: 901px) {
+  .playground {
+    padding-top: clamp(38px, 5vh, 58px);
+    padding-bottom: clamp(46px, 6vh, 72px);
+  }
+  .playground-header {
+    margin-bottom: 10px;
+  }
+  .playground-controls {
+    padding-bottom: 10px;
+  }
+  .stage {
+    height: clamp(520px, 70vh, 700px);
+    min-height: 520px;
+    max-height: 700px;
+    width: 94%;
+    margin-inline: auto;
+    border-radius: 32px;
+  }
+}
+
+/* Shorter desktop/laptop viewports: preserve a full-feeling canvas */
+@media (min-width: 901px) and (max-height: 800px) {
+  .playground {
+    padding-top: 34px;
+    padding-bottom: 42px;
+  }
+  .stage {
+    height: clamp(500px, 68vh, 570px);
+    min-height: 500px;
+  }
+}
