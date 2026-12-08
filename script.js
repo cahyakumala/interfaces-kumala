@@ -788,6 +788,7 @@ document.addEventListener("DOMContentLoaded", () => {
       button.classList.toggle("active",active);
       button.setAttribute("aria-pressed",String(active));
     });
+    renderSensoryControls();
     drawSensoryScene();
   }
 
@@ -1464,7 +1465,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  let timerAlarmEnabled = true;
+
   function playCompletionChime() {
+    if (!timerAlarmEnabled) return;
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
@@ -1473,9 +1477,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (chimeContext.state === "suspended") chimeContext.resume();
 
       const notes = [
-        { frequency: 659.25, start: 0, duration: 0.65 },
-        { frequency: 783.99, start: 0.22, duration: 0.75 },
-        { frequency: 987.77, start: 0.46, duration: 0.95 }
+        { frequency: 659.25, start: 0, duration: 0.48 },
+        { frequency: 783.99, start: 0.24, duration: 0.48 },
+        { frequency: 987.77, start: 0.48, duration: 0.58 },
+        { frequency: 783.99, start: 0.92, duration: 0.48 },
+        { frequency: 659.25, start: 1.18, duration: 0.85 }
       ];
 
       notes.forEach((note) => {
@@ -1492,7 +1498,8 @@ document.addEventListener("DOMContentLoaded", () => {
         oscillator.stop(chimeContext.currentTime + note.start + note.duration + 0.05);
       });
 
-      setTimeout(() => chimeContext.close().catch(() => {}), 2200);
+      if ("vibrate" in navigator) navigator.vibrate([90, 55, 90]);
+      setTimeout(() => chimeContext.close().catch(() => {}), 2600);
     } catch (error) {
       // The timer still completes if audio is unavailable or blocked.
     }
@@ -1646,6 +1653,17 @@ document.addEventListener("DOMContentLoaded", () => {
     customGroup.appendChild(setCustomButton);
 
     controls.appendChild(customGroup);
+
+    const alarmToggle = document.createElement("button");
+    alarmToggle.type = "button";
+    alarmToggle.className = "control-button alarm-toggle" + (timerAlarmEnabled ? " selected" : "");
+    alarmToggle.setAttribute("aria-pressed", String(timerAlarmEnabled));
+    alarmToggle.textContent = timerAlarmEnabled ? "♬ Alarm on" : "♬ Alarm off";
+    alarmToggle.addEventListener("click", () => {
+      timerAlarmEnabled = !timerAlarmEnabled;
+      renderFocusControls();
+    });
+    controls.appendChild(alarmToggle);
 
     const actionGroup = document.createElement("div");
     actionGroup.className = "timer-actions";
