@@ -46,6 +46,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const pauseButton = $("#pauseButton");
   const pauseMessage = $("#pauseMessage");
   const pauseHeart = $("#pauseHeart");
+  const kindnessButton = $("#kindnessButton");
+  const thoughtRefresh = $("#thoughtRefresh");
+  const thoughtQuote = $(".thought-content blockquote");
 
   // ==========================================
   // GENERAL STATE
@@ -1946,17 +1949,41 @@ document.addEventListener("DOMContentLoaded", () => {
   updateAmbienceButton();
 
   // ==========================================
+  // A THOUGHT TO KEEP — INTERACTIVE REFRAME
+  // ==========================================
+
+  const softerThoughts = [
+    ["Not everything", "needs to be fixed."],
+    ["You can begin", "again, gently."],
+    ["Doing your best", "can look like resting."],
+    ["You are allowed", "to take up space."]
+  ];
+  let softerThoughtIndex = 0;
+
+  if (thoughtRefresh && thoughtQuote) {
+    thoughtRefresh.addEventListener("click", () => {
+      softerThoughtIndex = (softerThoughtIndex + 1) % softerThoughts.length;
+      const [first, second] = softerThoughts[softerThoughtIndex];
+      thoughtQuote.animate(
+        [{ opacity: 0, transform: "translateY(9px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 420, easing: "ease-out" }
+      );
+      thoughtQuote.innerHTML = `${first}<br>${second}`;
+    });
+  }
+
+  // ==========================================
   // PAUSE / LITTLE HEART MESSAGE
   // ==========================================
 
   const pauseMessages = [
-    "You can pause without earning it.",
-    "Let this moment be enough.",
-    "Nothing needs to happen right now.",
-    "Take a breath. You're still here.",
-    "A small pause is still a pause.",
-    "You don't have to do everything today.",
-    "Rest is part of the process."
+    "You deserve the kindness you give to others.",
+    "You do not have to earn your rest.",
+    "You are allowed to take things slowly.",
+    "Your best is enough for today.",
+    "You can be a work in progress and still be worthy.",
+    "Speak to yourself with a little more softness.",
+    "You deserve patience, especially from yourself."
   ];
 
   let pauseMessageIndex = -1;
@@ -1986,6 +2013,10 @@ document.addEventListener("DOMContentLoaded", () => {
         easing: "ease-out"
       }
     );
+  }
+
+  if (kindnessButton) {
+    kindnessButton.addEventListener("click", showPauseMessage);
   }
 
   if (pauseHeart) {
