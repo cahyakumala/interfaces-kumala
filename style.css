@@ -42,7 +42,7 @@ body.dark-mode {
 }
 button, input, select { font: inherit; }
 body, button, input, select {
-  font-family: "DM Sans", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-family: "DM Sans", "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif;
 }
 button { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
@@ -319,26 +319,80 @@ body.dark-mode .stage { background: radial-gradient(ellipse at 50% 45%, rgba(81,
 
 /* Breathing guide: JS animates .breath-circle with Web Animations */
 .breath-guide { flex-direction: column; gap: 16px; }
-.breath-rings { position: relative; display: grid; place-items: center; width: min(260px, 68vw); aspect-ratio: 1; }
+.breath-rings {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(270px, 68vw);
+  aspect-ratio: 1;
+}
+.breath-rings::before {
+  content: "";
+  position: absolute;
+  inset: 35px;
+  border: 1px solid rgba(155,135,201,.16);
+  border-radius: 50%;
+}
 .breath-ring { position: absolute; border: 1px solid rgba(155,135,201,.32); border-radius: 50%; pointer-events: none; }
 .breath-ring.outer { inset: 0; }
 .breath-ring.inner { inset: 24px; border-color: rgba(155,135,201,.48); }
 .breath-circle {
-  position: relative; width: 145px; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 30% 25%,#fff9ff,transparent 35%),linear-gradient(145deg,#d8c9f0,#a997d1);
-  box-shadow: inset -12px -15px 30px rgba(100,75,150,.13), 0 20px 55px rgba(155,135,201,.2);
-  transform: scale(1); will-change: transform;
+  position: relative;
+  z-index: 1;
+  width: 142px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255,255,255,.92), transparent 34%),
+    linear-gradient(145deg, #e8def7 0%, #c8b8e8 58%, #b6a4dc 100%);
+  box-shadow:
+    inset -12px -15px 30px rgba(100,75,150,.10),
+    inset 8px 8px 22px rgba(255,255,255,.42),
+    0 18px 45px rgba(155,135,201,.19);
+  transform: scale(1);
+  will-change: transform;
 }
-.breath-label { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #6e5b96; text-align: center; }
-#breathPhase { font: 23px/1.2 "Playfair Display",serif; }
-#breathCount { color: #85769e; font-size: 12px; font-weight: 500; }
+.breath-label {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 142px;
+  min-height: 110px;
+  color: #665584;
+  text-align: center;
+  pointer-events: none;
+}
+#breathPhase {
+  font: 500 19px/1.15 "Playfair Display", serif;
+  letter-spacing: -.02em;
+}
+#breathCount {
+  display: block;
+  min-width: 28px;
+  color: #756391;
+  font: 500 31px/1 "Playfair Display", serif;
+  font-variant-numeric: tabular-nums;
+}
+#breathCount::after {
+  content: "sec";
+  display: block;
+  margin-top: 4px;
+  color: #897ba0;
+  font: 600 8px/1 "DM Sans", sans-serif;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
 
 /* Focus guide */
 .focus-ring-wrap { position: relative; display: grid; place-items: center; width: min(260px,68vw); aspect-ratio: 1; }
 .focus-progress { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
 .focus-progress-track, .focus-progress-value { fill: none; stroke-width: 7; }
 .focus-progress-track { stroke: rgba(155,135,201,.2); }
-.focus-progress-value { stroke: #9b87c9; stroke-linecap: round; stroke-dasharray: 678.58; stroke-dashoffset: 0; transition: stroke-dashoffset .8s linear; }
+.focus-progress-value { stroke: #9b87c9; stroke-linecap: round; stroke-dasharray: 678.58 678.58; stroke-dashoffset: 0; transition: stroke-dashoffset .35s linear; }
 .focus-center { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .focus-caption { color: var(--muted); font-size: 9px; letter-spacing: .13em; }
 .timer-text { margin-top: 5px; font: 45px/1.2 "Playfair Display",serif; font-variant-numeric: tabular-nums; }
