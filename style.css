@@ -1025,6 +1025,7 @@ body {
 .stage[data-mode="ground"] .jelly,
 .stage[data-mode="ground"] .stage-cloud,
 .stage[data-mode="ground"] .stage-spark { opacity: 0 !important; pointer-events:none !important; }
+.stage:not([data-mode="ground"]) .sensory-canvas { display:none; }
 .sensory-canvas {
   position:absolute;
   inset:0;
