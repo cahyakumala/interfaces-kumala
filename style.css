@@ -1,4 +1,4 @@
-/* Soft Space â€” corrected stylesheet
+/* Soft Space — corrected stylesheet
    Selectors are matched to index.html and dynamic controls in script.js. */
 
 :root {
@@ -41,6 +41,9 @@ body.dark-mode {
   --shadow: 0 18px 50px rgba(0,0,0,.22);
 }
 button, input, select { font: inherit; }
+body, button, input, select {
+  font-family: "DM Sans", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
 button { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
@@ -99,7 +102,7 @@ section { scroll-margin-top: 24px; }
   margin: 9px 0 11px; font: 17px/1.45 "Playfair Display", serif;
 }
 .text-button {
-  position: relative; z-index: 1; padding: 0;
+  position: relative; z-index: 1; padding: 0; border: 0; appearance: none;
   background: transparent; color: var(--accent-dark);
   font-size: 11px; font-weight: 700;
 }
@@ -196,7 +199,7 @@ section { scroll-margin-top: 24px; }
 .orb-face { font-family: "DM Sans", sans-serif; font-size: 28px; opacity: .75; }
 .orb-message { max-width: 210px; font-size: clamp(21px, 2.3vw, 29px); line-height: 1.25; }
 .hero-art::before, .hero-art::after {
-  content: "âœ¦"; position: absolute; color: var(--accent-dark); font-size: 21px; pointer-events: none;
+  content: "✦"; position: absolute; color: var(--accent-dark); font-size: 21px; pointer-events: none;
 }
 .hero-art::before { top: 15%; left: 9%; }
 .hero-art::after { right: 6%; bottom: 18%; color: var(--peach); font-size: 31px; }
