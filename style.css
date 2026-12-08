@@ -1453,3 +1453,33 @@ body.dark-mode .lower-feature-grid .primary-button {
   .lower-feature-grid .pause-content h2 { font-size:32px; }
   .stage { width:100%; }
 }
+
+
+/* Make selected tool state unmistakable; suppress mouse-focus ring */
+.sensory-tool-button {
+  outline: none;
+  box-shadow: 0 8px 22px rgba(91,73,111,.07);
+}
+.sensory-tool-button.active,
+.sensory-tool-button.active:focus,
+.sensory-tool-button.active:focus-visible {
+  background: #8069ad !important;
+  color: #fff !important;
+  border-color: #8069ad !important;
+  outline: none !important;
+  box-shadow: 0 12px 28px rgba(112,88,151,.23) !important;
+}
+.sensory-tool-button:focus:not(:focus-visible) {
+  outline: none !important;
+}
+.sensory-tool-button:focus-visible {
+  outline: 2px solid #a18bcf !important;
+  outline-offset: 3px;
+}
+body.dark-mode .sensory-tool-button.active,
+body.dark-mode .sensory-tool-button.active:focus,
+body.dark-mode .sensory-tool-button.active:focus-visible {
+  background: #a9bea2 !important;
+  color: #202923 !important;
+  border-color: #a9bea2 !important;
+}
