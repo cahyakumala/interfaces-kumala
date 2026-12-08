@@ -438,9 +438,9 @@
       </div>
 
       <div class="thought-content">
-        <span class="eyebrow">04 / A SOFTER THOUGHT</span>
+        <span class="eyebrow">04 / A THOUGHT TO KEEP</span>
 
-        <h2 class="sr-only" id="thoughtTitle">The thought behind Soft Space</h2>
+        <h2 class="sr-only" id="thoughtTitle">A thought to keep</h2>
 
         <blockquote>
           Not everything<br>
@@ -451,9 +451,10 @@
           A little less doing. A little more being.
         </p>
 
-        <p>
-          An interface that responds to your touch, movement, and time.
-        </p>
+        <button class="thought-refresh" id="thoughtRefresh" type="button">
+          another softer thought <span aria-hidden="true">↗</span>
+        </button>
+        <p class="thought-caption">A small reminder to carry beyond this screen.</p>
       </div>
     </section>
 
@@ -464,14 +465,14 @@
       aria-labelledby="pauseMessage"
     >
       <div class="pause-content">
-        <span class="eyebrow">05 / A LITTLE PAUSE</span>
+        <span class="eyebrow">05 / A MOMENT OF SELF-KINDNESS</span>
 
-        <h2 id="pauseMessage">You are here.</h2>
+        <h2 id="pauseMessage" aria-live="polite">You deserve the kindness you give to others.</h2>
 
-        <p>That is enough for this moment.</p>
+        <p>Take a breath. Then tap for a gentle reminder.</p>
 
-        <button class="primary-button" id="pauseButton" type="button">
-          stay a little longer ↗
+        <button class="primary-button" id="kindnessButton" type="button">
+          give me a kind reminder ↗
         </button>
       </div>
 
@@ -482,7 +483,7 @@
           class="pause-heart"
           id="pauseHeart"
           type="button"
-          aria-label="Give the heart a little love"
+          aria-label="Show me a kind reminder"
         >
           ♡
         </button>
