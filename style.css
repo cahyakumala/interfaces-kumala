@@ -1483,3 +1483,66 @@ body.dark-mode .sensory-tool-button.active:focus-visible {
   color: #202923 !important;
   border-color: #a9bea2 !important;
 }
+
+
+/* Lower panels: slightly larger, clearer and more purposeful */
+.lower-feature-grid {
+  max-width: 1320px;
+  gap: clamp(22px, 2.8vw, 40px);
+  margin-top: 28px;
+}
+.lower-feature-grid > .thoughts,
+.lower-feature-grid > .pause-section {
+  min-height: 320px;
+  padding: clamp(26px, 3vw, 42px);
+}
+.lower-feature-grid .thought-art { min-height: 220px; }
+.lower-feature-grid .thought-art .thought-shape {
+  width: clamp(120px, 11vw, 160px);
+}
+.lower-feature-grid .thought-content blockquote {
+  font-size: clamp(29px, 2.9vw, 40px);
+}
+.thought-refresh {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  margin-top:16px;
+  padding:10px 0;
+  border:0;
+  border-bottom:1px solid rgba(99,82,119,.28);
+  background:transparent;
+  color:#786397;
+  font:600 11px "DM Sans",sans-serif;
+  cursor:pointer;
+  transition:gap .25s ease,color .25s ease;
+}
+.thought-refresh:hover { gap:18px; color:#55436f; }
+.thought-caption { margin-top:12px !important; }
+.lower-feature-grid .pause-content h2 {
+  font-size:clamp(29px,2.9vw,40px);
+  max-width:350px;
+}
+.lower-feature-grid .pause-content p { max-width:260px; line-height:1.65; }
+.lower-feature-grid .pause-heart {
+  width:106px;
+  font-size:40px;
+  cursor:pointer;
+}
+.lower-feature-grid .pause-heart:focus-visible,
+.thought-refresh:focus-visible,
+#kindnessButton:focus-visible {
+  outline:2px solid var(--accent-dark);
+  outline-offset:4px;
+}
+body.dark-mode .thought-refresh { color:#d2dfc9; border-color:#71816f; }
+body.dark-mode .thought-refresh:hover { color:#fff; }
+@media(max-width:900px) {
+  .lower-feature-grid > .thoughts,
+  .lower-feature-grid > .pause-section { min-height:280px; }
+}
+@media(max-width:650px) {
+  .lower-feature-grid > .thoughts,
+  .lower-feature-grid > .pause-section { min-height:0; }
+  .lower-feature-grid .thought-art { min-height:170px; }
+}
