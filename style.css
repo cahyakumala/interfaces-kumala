@@ -1203,3 +1203,118 @@ body {
   .breath-circle { width:138px; height:138px; }
   .focus-ring-wrap { width:min(240px, 65vw); }
 }
+
+
+/* Functional control state + consistent theme contrast */
+.sensory-tool-button,
+.sensory-tool-button:visited {
+  color: #62556f !important;
+  background: #fffaf7 !important;
+}
+.sensory-tool-button.active,
+.sensory-tool-button.active:hover {
+  color: #fff !important;
+  background: #7863a7 !important;
+  border-color: #7863a7 !important;
+}
+.sensory-tool-button:focus-visible {
+  outline: 3px solid #a18bcf !important;
+  outline-offset: 3px;
+}
+.control-button,
+.timer-preset,
+.alarm-toggle {
+  color: #62556f !important;
+}
+.control-button.primary {
+  color: #fff !important;
+  background: #7863a7 !important;
+}
+.control-button.selected,
+.timer-preset.selected,
+.alarm-toggle.selected {
+  color: #fff !important;
+  background: #7863a7 !important;
+  border-color: #7863a7 !important;
+}
+.ambience-toggle { color:#fff !important; }
+
+body.dark-mode {
+  --bg: #17151e;
+  --surface: #24212d;
+  --surface-soft: #302a3c;
+  --text: #f4effa;
+  --muted: #c0b6d0;
+  --line: #484052;
+  --accent: #bda9e8;
+  --accent-dark: #9b83c9;
+  --peach: #a77d6e;
+  --green: #687d6c;
+  --shadow: 0 18px 50px rgba(0,0,0,.32);
+}
+body.dark-mode .sidebar,
+body.dark-mode .ambience-card,
+body.dark-mode .theme-toggle,
+body.dark-mode .reminder-card {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+body.dark-mode .reminder-card { background: #302a3c; }
+body.dark-mode .brand-mark,
+body.dark-mode .nav-link.active { background:#393149; color:#d8c8f3; }
+body.dark-mode .nav-link { color:#c0b6d0; }
+body.dark-mode .nav-link:hover { background:#393149; color:#fff; }
+body.dark-mode .ambience-select,
+body.dark-mode .timer-input,
+body.dark-mode input,
+body.dark-mode select {
+  background:#302b39;
+  color:#f4effa;
+  border-color:#51485f;
+}
+body.dark-mode .stage {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(117,96,143,.22), transparent 24%),
+    radial-gradient(circle at 78% 75%, rgba(92,78,116,.45), transparent 32%),
+    linear-gradient(135deg,#292331,#302a3c 55%,#252e2b);
+  border-color:#51485f;
+}
+body.dark-mode .stage::before,
+body.dark-mode .stage-hint { color:rgba(245,238,252,.72); }
+body.dark-mode .sensory-tool-button,
+body.dark-mode .sensory-tool-button:visited,
+body.dark-mode .control-button,
+body.dark-mode .timer-preset,
+body.dark-mode .alarm-toggle,
+body.dark-mode .playground-controls button {
+  background:#393344 !important;
+  color:#eee6f8 !important;
+  border-color:#5b506b !important;
+}
+body.dark-mode .sensory-tool-button.active,
+body.dark-mode .sensory-tool-button.active:hover,
+body.dark-mode .control-button.primary,
+body.dark-mode .control-button.selected,
+body.dark-mode .timer-preset.selected,
+body.dark-mode .alarm-toggle.selected {
+  background:#a18acb !important;
+  color:#211b2b !important;
+  border-color:#bca8e4 !important;
+}
+body.dark-mode .focus-center,
+body.dark-mode .focus-caption,
+body.dark-mode .focus-timer-note,
+body.dark-mode .timer-text,
+body.dark-mode .breath-label,
+body.dark-mode .breath-label span,
+body.dark-mode .breath-label strong {
+  color:#f4effa !important;
+}
+body.dark-mode .breath-ring { border-color:rgba(218,202,244,.45); }
+body.dark-mode .thoughts { background:linear-gradient(125deg,#342b43,#3c2e36); color:#f4effa; }
+body.dark-mode .pause-section { background:#29352e; color:#f4effa; }
+body.dark-mode .primary-button,
+body.dark-mode .ambience-toggle { background:#9b83c9; color:#211b2b !important; }
+body.dark-mode .secondary-button { color:#f4effa; border-color:#5b506b; }
+body.dark-mode .footer { border-color:var(--line); color:var(--muted); }
