@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
-  // SOFT SPACE â€” A SENSORY SANCTUARY
-  // CCT360 Â· Interactive Spaces
+  // SOFT SPACE — A SENSORY SANCTUARY
+  // CCT360 · Interactive Spaces
   // ==========================================
 
   const $ = (selector, parent = document) =>
@@ -183,15 +183,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ==========================================
-  // HERO ORB â€” CHANGING MESSAGE
+  // HERO ORB — CHANGING MESSAGE
   // ==========================================
 
   const orbMessages = [
-    "take it<br>easy â™¡",
+    "take it<br>easy ♡",
     "one thing<br>at a time",
     "you can<br>begin again",
     "slow is<br>still moving",
-    "stay a little<br>softer âœ³",
+    "stay a little<br>softer ✳",
     "you are<br>right here"
   ];
 
@@ -301,7 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateThemeButton(isDark) {
     if (themeIcon) {
-      themeIcon.textContent = isDark ? "â˜€" : "â˜¾";
+      themeIcon.textContent = isDark ? "☀" : "☾";
     }
 
     if (themeLabel) {
@@ -451,7 +451,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     controls.appendChild(
       createButton(
-        "Shuffle the shapes â†—",
+        "Shuffle the shapes ↗",
         "control-button primary",
         shuffleJellies
       )
@@ -639,7 +639,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // BREATHING RHYTHMS + FOCUS TIMER
   // ==========================================
     // ==========================================
-  // BREATHING MODE â€” RHYTHM OPTIONS
+  // BREATHING MODE — RHYTHM OPTIONS
   // ==========================================
 
   const breathCircle =
@@ -662,28 +662,28 @@ document.addEventListener("DOMContentLoaded", () => {
   const breathingOptions = [
     {
       name: "Soft",
-      label: "Inhale 4 Â· Exhale 6",
+      label: "Inhale 4 · Exhale 6",
       inhale: 4,
       hold: 0,
       exhale: 6
     },
     {
       name: "Balanced",
-      label: "Inhale 4 Â· Exhale 4",
+      label: "Inhale 4 · Exhale 4",
       inhale: 4,
       hold: 0,
       exhale: 4
     },
     {
       name: "Slow",
-      label: "Inhale 5 Â· Exhale 5",
+      label: "Inhale 5 · Exhale 5",
       inhale: 5,
       hold: 0,
       exhale: 5
     },
     {
-      name: "4â€“7â€“8",
-      label: "Inhale 4 Â· Hold 7 Â· Exhale 8",
+      name: "4–7–8",
+      label: "Inhale 4 · Hold 7 · Exhale 8",
       inhale: 4,
       hold: 7,
       exhale: 8
@@ -1275,7 +1275,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // AMBIENCE + WHITE NOISE + RESET + INIT
   // ==========================================
     // ==========================================
-  // AMBIENCE â€” WHITE NOISE
+  // AMBIENCE — WHITE NOISE
   // ==========================================
 
   let audioContext = null;
@@ -1315,8 +1315,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateAmbienceButton() {
     if (ambienceIcon) {
       ambienceIcon.textContent = ambiencePlaying
-        ? "â…¡"
-        : "â–¶";
+        ? "Ⅱ"
+        : "▶";
     }
 
     if (ambienceLabel) {
@@ -1412,7 +1412,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!Number.isFinite(value)) return 0.25;
 
-    // Supports either 0â€“1 or 0â€“100 slider values.
+    // Supports either 0–1 or 0–100 slider values.
     return value > 1 ? value / 100 : value;
   }
 
@@ -1690,7 +1690,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ==========================================
-  // ESCAPE KEY â€” CLOSE MOBILE MENU
+  // ESCAPE KEY — CLOSE MOBILE MENU
   // ==========================================
 
   document.addEventListener("keydown", (event) => {
