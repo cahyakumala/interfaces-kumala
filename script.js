@@ -1,7 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // =========================================
-  // SOFT SPACE — INTERACTIVE SCRIPT
-  // =========================================
+  // ==========================================
+  // SOFT SPACE — A SENSORY SANCTUARY
+  // CCT360 · Interactive Spaces
+  // ==========================================
 
   const $ = (selector, parent = document) =>
     parent.querySelector(selector);
@@ -9,219 +10,356 @@ document.addEventListener("DOMContentLoaded", () => {
   const $$ = (selector, parent = document) =>
     [...parent.querySelectorAll(selector)];
 
-  const stage = $("#stage");
-  const controls = $("#controls");
+  const body = document.body;
 
-  if (!stage || !controls) {
-    console.warn("Soft Space: stage or controls element is missing.");
-    return;
-  }
-
-  // =========================================
-  // NAVIGATION
-  // =========================================
+  // ==========================================
+  // ELEMENTS
+  // ==========================================
 
   const sidebar = $("#sidebar");
   const mobileMenu = $("#mobileMenu");
-  const navLinks = $$(".nav-link");
 
-  mobileMenu?.addEventListener("click", () => {
-    document.body.classList.toggle("menu-open");
-  });
-
-  navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      document.body.classList.remove("menu-open");
-    });
-  });
-
-  const sections = $$("main section[id]");
-
-  if ("IntersectionObserver" in window && sections.length) {
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-
-          navLinks.forEach((link) => {
-            link.classList.toggle(
-              "active",
-              link.getAttribute("href") === `#${entry.target.id}`
-            );
-          });
-        });
-      },
-      {
-        rootMargin: "-35% 0px -55% 0px",
-        threshold: 0,
-      }
-    );
-
-    sections.forEach((section) => sectionObserver.observe(section));
-  }
-
-  // =========================================
-  // HERO ORB
-  // =========================================
+  const stage = $("#stage");
+  const stageTitle = $("#stageTitle");
+  const stageText = $("#stageText");
+  const stageHint = $("#stageHint");
+  const resetSpace = $("#resetSpace");
+  const controls = $("#controls");
 
   const heroOrb = $("#heroOrb");
   const orbMessage = $("#orbMessage");
 
-  const orbMessages = [
-    "You can take your time.",
-    "Nothing needs to be solved right now.",
-    "A small pause is still a pause.",
-    "You are allowed to slow down.",
-    "Just be here for a moment.",
-  ];
-
-  let orbMessageIndex = 0;
-
-  heroOrb?.addEventListener("click", () => {
-    orbMessageIndex = (orbMessageIndex + 1) % orbMessages.length;
-
-    if (orbMessage) {
-      orbMessage.textContent = orbMessages[orbMessageIndex];
-      orbMessage.classList.remove("message-pop");
-
-      requestAnimationFrame(() => {
-        orbMessage.classList.add("message-pop");
-      });
-    }
-
-    heroOrb.classList.remove("orb-pop");
-
-    requestAnimationFrame(() => {
-      heroOrb.classList.add("orb-pop");
-    });
-  });
-
-  // =========================================
-  // REMINDER CARD
-  // =========================================
-
   const reminderMessage = $("#reminderMessage");
   const newReminder = $("#newReminder");
-
-  const reminders = [
-    "Relax your shoulders.",
-    "Unclench your jaw.",
-    "Take one slow breath.",
-    "You don't have to rush.",
-    "Give your eyes a little rest.",
-    "It's okay to do one thing at a time.",
-    "You can begin again gently.",
-    "Let your hands rest for a moment.",
-  ];
-
-  let lastReminderIndex = -1;
-
-  function showReminder() {
-    if (!reminderMessage) return;
-
-    let nextIndex = Math.floor(Math.random() * reminders.length);
-
-    if (reminders.length > 1) {
-      while (nextIndex === lastReminderIndex) {
-        nextIndex = Math.floor(Math.random() * reminders.length);
-      }
-    }
-
-    lastReminderIndex = nextIndex;
-    reminderMessage.textContent = reminders[nextIndex];
-  }
-
-  newReminder?.addEventListener("click", showReminder);
-
-  // =========================================
-  // DARK MODE
-  // =========================================
 
   const themeToggle = $("#themeToggle");
   const themeIcon = $("#themeIcon");
   const themeLabel = $("#themeLabel");
 
-  function applyTheme(isDark) {
-    document.body.classList.toggle("dark-mode", isDark);
-    document.body.classList.toggle("dark-theme", isDark);
+  const ambienceSelect = $("#ambienceSelect");
+  const ambienceToggle = $("#ambienceToggle");
+  const ambienceIcon = $("#ambienceIcon");
+  const ambienceLabel = $("#ambienceLabel");
+  const ambienceVolume = $("#ambienceVolume");
 
+  const pauseButton = $("#pauseButton");
+  const pauseMessage = $("#pauseMessage");
+  const pauseHeart = $("#pauseHeart");
+
+  // ==========================================
+  // GENERAL STATE
+  // ==========================================
+
+  let currentMode = "ground";
+  let isPaused = false;
+
+  const modeContent = {
+    ground: {
+      title: "Let your hands wander.",
+      text: "Move the little shapes around. There is no right way to play.",
+      hint: "Drag a shape, give it a little nudge, or let it float."
+    },
+
+    breathe: {
+      title: "Take a slower breath.",
+      text: "Follow the circle. Let your breathing find its own gentle rhythm.",
+      hint: "Breathe in as the circle grows. Breathe out as it gently returns."
+    },
+
+    focus: {
+      title: "One thing at a time.",
+      text: "Choose a small amount of time to give one thing your attention.",
+      hint: "Set your time, then begin whenever you feel ready."
+    }
+  };
+
+  // ==========================================
+  // LOCAL STORAGE HELPERS
+  // ==========================================
+
+  function readStorage(key, fallback) {
+    try {
+      const value = localStorage.getItem(key);
+      return value === null ? fallback : value;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (error) {
+      // The page still works without local storage.
+    }
+  }
+
+  // ==========================================
+  // MOBILE SIDEBAR
+  // ==========================================
+
+  function closeMobileMenu() {
+    body.classList.remove("menu-open");
+
+    if (mobileMenu) {
+      mobileMenu.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  if (mobileMenu) {
+    mobileMenu.addEventListener("click", () => {
+      const isOpen = body.classList.toggle("menu-open");
+
+      mobileMenu.setAttribute(
+        "aria-expanded",
+        String(isOpen)
+      );
+    });
+  }
+
+  $$(".nav-link").forEach((link) => {
+    link.addEventListener("click", closeMobileMenu);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (
+      body.classList.contains("menu-open") &&
+      sidebar &&
+      mobileMenu &&
+      !sidebar.contains(event.target) &&
+      !mobileMenu.contains(event.target)
+    ) {
+      closeMobileMenu();
+    }
+  });
+
+  // ==========================================
+  // NAVIGATION ACTIVE STATE
+  // ==========================================
+
+  const navLinks = $$(".nav-link");
+
+  function setActiveNav(targetId) {
+    navLinks.forEach((link) => {
+      const isActive =
+        link.getAttribute("href") === `#${targetId}`;
+
+      link.classList.toggle("active", isActive);
+    });
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      const targetId = link
+        .getAttribute("href")
+        ?.replace("#", "");
+
+      if (targetId) {
+        setActiveNav(targetId);
+      }
+    });
+  });
+
+  const observedSections = $$("#home, #explore, #playground, #thoughts");
+
+  if ("IntersectionObserver" in window) {
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveNav(entry.target.id);
+          }
+        });
+      },
+      {
+        rootMargin: "-35% 0px -55% 0px",
+        threshold: 0
+      }
+    );
+
+    observedSections.forEach((section) => {
+      sectionObserver.observe(section);
+    });
+  }
+
+  // ==========================================
+  // HERO ORB — CHANGING MESSAGE
+  // ==========================================
+
+  const orbMessages = [
+    "take it<br>easy ♡",
+    "one thing<br>at a time",
+    "you can<br>begin again",
+    "slow is<br>still moving",
+    "stay a little<br>softer ✳",
+    "you are<br>right here"
+  ];
+
+  let orbMessageIndex = 0;
+
+  if (heroOrb && orbMessage) {
+    heroOrb.addEventListener("click", () => {
+      orbMessageIndex =
+        (orbMessageIndex + 1) % orbMessages.length;
+
+      orbMessage.innerHTML = orbMessages[orbMessageIndex];
+
+      orbMessage.animate(
+        [
+          {
+            opacity: 0,
+            transform: "translateY(8px) scale(0.96)"
+          },
+          {
+            opacity: 1,
+            transform: "translateY(0) scale(1)"
+          }
+        ],
+        {
+          duration: 500,
+          easing: "cubic-bezier(.2,.8,.2,1)"
+        }
+      );
+
+      heroOrb.animate(
+        [
+          { transform: "scale(1) rotate(0deg)" },
+          { transform: "scale(.94) rotate(-4deg)" },
+          { transform: "scale(1.04) rotate(3deg)" },
+          { transform: "scale(1) rotate(0deg)" }
+        ],
+        {
+          duration: 650,
+          easing: "cubic-bezier(.2,.8,.2,1)"
+        }
+      );
+    });
+  }
+
+  // ==========================================
+  // ROTATING REMINDERS
+  // ==========================================
+
+  const reminders = [
+    "Unclench your jaw.",
+    "Let your shoulders drop.",
+    "You can do one thing at a time.",
+    "Take a sip of water.",
+    "Rest your eyes for a moment.",
+    "You are allowed to slow down.",
+    "Notice where your feet are.",
+    "A small break can be enough.",
+    "You don't have to rush this moment.",
+    "Let your hands rest for a little while."
+  ];
+
+  let reminderIndex = 0;
+
+  function showReminder() {
+    if (!reminderMessage) return;
+
+    let nextIndex = Math.floor(
+      Math.random() * reminders.length
+    );
+
+    if (nextIndex === reminderIndex) {
+      nextIndex = (nextIndex + 1) % reminders.length;
+    }
+
+    reminderIndex = nextIndex;
+
+    reminderMessage.animate(
+      [
+        {
+          opacity: 0,
+          transform: "translateY(6px)"
+        },
+        {
+          opacity: 1,
+          transform: "translateY(0)"
+        }
+      ],
+      {
+        duration: 400,
+        easing: "ease-out"
+      }
+    );
+
+    reminderMessage.textContent = reminders[reminderIndex];
+  }
+
+  if (newReminder) {
+    newReminder.addEventListener("click", showReminder);
+  }
+
+  // Change reminder every 2.5 minutes.
+  setInterval(showReminder, 150000);
+
+  // ==========================================
+  // DARK / LIGHT MODE
+  // ==========================================
+
+  function updateThemeButton(isDark) {
     if (themeIcon) {
       themeIcon.textContent = isDark ? "☀" : "☾";
     }
 
     if (themeLabel) {
-      themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+      themeLabel.textContent = isDark
+        ? "Light mode"
+        : "Night mode";
     }
 
-    themeToggle?.setAttribute("aria-pressed", String(isDark));
+    if (themeToggle) {
+      themeToggle.setAttribute(
+        "aria-pressed",
+        String(isDark)
+      );
+    }
   }
 
-  let savedTheme = null;
+  const savedTheme = readStorage(
+    "soft-space-theme",
+    "light"
+  );
 
-  try {
-    savedTheme = localStorage.getItem("soft-space-theme");
-  } catch (error) {
-    console.warn("Soft Space: theme preference unavailable.");
-  }
+  const prefersDark =
+    window.matchMedia &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches;
 
-  applyTheme(savedTheme === "dark");
+  const initialDark =
+    savedTheme === "dark" ||
+    (savedTheme === "system" && prefersDark);
 
-  themeToggle?.addEventListener("click", () => {
-    const isDark = !document.body.classList.contains("dark-mode");
+  body.classList.toggle("dark-mode", initialDark);
+  updateThemeButton(initialDark);
 
-    applyTheme(isDark);
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const isDark = body.classList.toggle("dark-mode");
 
-    try {
-      localStorage.setItem(
+      writeStorage(
         "soft-space-theme",
         isDark ? "dark" : "light"
       );
-    } catch (error) {
-      // Continue without saving the preference.
-    }
-  });
 
-  // =========================================
+      updateThemeButton(isDark);
+    });
+  }
+
+  // ==========================================
   // MODE SWITCHING
-  // =========================================
+  // ==========================================
 
-  const stageTitle = $("#stageTitle");
-  const stageText = $("#stageText");
-  const stageHint = $("#stageHint");
-  const resetSpace = $("#resetSpace");
-
-  const modeContent = {
-    ground: {
-      title: "Come back to your senses",
-      text: "A little space to notice what's around you.",
-      hint: "Move the little shapes around.",
-    },
-    breathe: {
-      title: "Follow your breath",
-      text: "Let the circle guide you through a gentle breathing rhythm.",
-      hint: "Breathe in as it grows, out as it softens.",
-    },
-    focus: {
-      title: "One thing at a time",
-      text: "Choose a small amount of time to give one thing your attention.",
-      hint: "You can pause whenever you need.",
-    },
-  };
-
-  let currentMode = "ground";
-
-  function setMode(mode, scrollToStage = false) {
+  function setMode(mode, shouldScroll = false) {
     if (!modeContent[mode]) return;
 
     currentMode = mode;
-    stage.dataset.mode = mode;
+    isPaused = false;
 
-    $$(".mode-card").forEach((card) => {
-      const selected = card.dataset.mode === mode;
-
-      card.classList.toggle("selected", selected);
-      card.setAttribute("aria-pressed", String(selected));
-    });
+    if (stage) {
+      stage.setAttribute("data-mode", mode);
+    }
 
     if (stageTitle) {
       stageTitle.textContent = modeContent[mode].title;
@@ -235,15 +373,35 @@ document.addEventListener("DOMContentLoaded", () => {
       stageHint.textContent = modeContent[mode].hint;
     }
 
+    $$(".mode-card").forEach((card) => {
+      const isSelected = card.dataset.mode === mode;
+
+      card.classList.toggle("selected", isSelected);
+
+      card.setAttribute(
+        "aria-pressed",
+        String(isSelected)
+      );
+    });
+
     stopBreathing();
-    pauseTimer();
+    stopTimer();
 
-    renderModeControls();
+    if (mode === "breathe") {
+      renderBreathingControls();
+      startBreathing();
+    } else if (mode === "focus") {
+      renderFocusControls();
+      updateTimerDisplay();
+      updateTimerRing();
+    } else {
+      renderGroundControls();
+    }
 
-    if (scrollToStage) {
-      stage.scrollIntoView({
+    if (shouldScroll) {
+      $("#playground")?.scrollIntoView({
         behavior: "smooth",
-        block: "center",
+        block: "start"
       });
     }
   }
@@ -254,51 +412,143 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // =========================================
-  // GROUNDING / JELLY INTERACTION
-  // =========================================
+  // ==========================================
+  // CONTROL BUTTON HELPERS
+  // ==========================================
 
-  const groundingPrompts = [
-    "Notice one thing you can see.",
-    "Find a color you like.",
-    "Notice how your feet feel.",
-    "Listen for a sound nearby.",
-    "Notice something soft around you.",
-    "Take a moment to feel the air.",
-  ];
+  function createButton(
+    text,
+    className = "control-button",
+    onClick
+  ) {
+    const button = document.createElement("button");
 
-  const stageJellies = $$(".jelly", stage);
+    button.type = "button";
+    button.className = className;
+    button.textContent = text;
 
-  function resetJellies() {
-    stageJellies.forEach((jelly) => {
+    if (onClick) {
+      button.addEventListener("click", onClick);
+    }
+
+    return button;
+  }
+
+  function clearControls() {
+    if (controls) {
+      controls.innerHTML = "";
+    }
+  }
+
+  // ==========================================
+  // GROUNDING MODE
+  // ==========================================
+
+  function renderGroundControls() {
+    clearControls();
+
+    if (!controls) return;
+
+    controls.appendChild(
+      createButton(
+        "Shuffle the shapes ↗",
+        "control-button primary",
+        shuffleJellies
+      )
+    );
+
+    controls.appendChild(
+      createButton(
+        "A little reset",
+        "control-button",
+        resetGrounding
+      )
+    );
+  }
+
+  function resetGrounding() {
+    $$(".jelly").forEach((jelly) => {
       jelly.style.left = "";
       jelly.style.top = "";
+      jelly.style.right = "";
+      jelly.style.bottom = "";
       jelly.style.transform = "";
+      jelly.style.animationPlayState = "";
       jelly.style.zIndex = "";
-      jelly.classList.remove("dragging", "squished");
     });
   }
 
-  function makeJellyInteractive(jelly) {
+  function shuffleJellies() {
+    if (!stage) return;
+
+    const stageRect = stage.getBoundingClientRect();
+
+    $$(".jelly").forEach((jelly, index) => {
+      const maxX = Math.max(
+        0,
+        stageRect.width - jelly.offsetWidth - 24
+      );
+
+      const maxY = Math.max(
+        0,
+        stageRect.height - jelly.offsetHeight - 24
+      );
+
+      jelly.style.left =
+        `${12 + Math.random() * maxX}px`;
+
+      jelly.style.top =
+        `${12 + Math.random() * maxY}px`;
+
+      jelly.style.right = "auto";
+      jelly.style.bottom = "auto";
+
+      jelly.animate(
+        [
+          {
+            transform: "translateY(12px) scale(.86) rotate(-7deg)",
+            opacity: 0.65
+          },
+          {
+            transform: "translateY(-5px) scale(1.04) rotate(4deg)",
+            opacity: 1
+          },
+          {
+            transform: "translateY(0) scale(1) rotate(0deg)",
+            opacity: 1
+          }
+        ],
+        {
+          duration: 600 + index * 100,
+          delay: index * 60,
+          easing: "cubic-bezier(.2,.8,.2,1)"
+        }
+      );
+    });
+  }
+
+  // ==========================================
+  // DRAGGABLE SHAPES
+  // ==========================================
+
+  $$(".jelly").forEach((jelly) => {
     let dragging = false;
-    let moved = false;
     let startX = 0;
     let startY = 0;
     let initialLeft = 0;
     let initialTop = 0;
-    let pointerId = null;
-
-    jelly.style.touchAction = "none";
+    let moved = false;
 
     jelly.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0 && event.pointerType === "mouse") return;
-
-      const stageRect = stage.getBoundingClientRect();
-      const jellyRect = jelly.getBoundingClientRect();
+      if (currentMode !== "ground" || !stage) return;
 
       dragging = true;
       moved = false;
-      pointerId = event.pointerId;
+
+      jelly.setPointerCapture(event.pointerId);
+
+      const stageRect = stage.getBoundingClientRect();
+      const jellyRect = jelly.getBoundingClientRect();
 
       startX = event.clientX;
       startY = event.clientY;
@@ -310,20 +560,15 @@ document.addEventListener("DOMContentLoaded", () => {
       jelly.style.top = `${initialTop}px`;
       jelly.style.right = "auto";
       jelly.style.bottom = "auto";
-      jelly.style.position = "absolute";
-      jelly.style.zIndex = "10";
+      jelly.style.zIndex = "8";
 
-      jelly.classList.add("dragging");
-
-      try {
-        jelly.setPointerCapture(event.pointerId);
-      } catch (error) {
-        // Pointer capture may not be supported in every browser.
-      }
+      jelly.style.animationPlayState = "paused";
     });
 
     jelly.addEventListener("pointermove", (event) => {
-      if (!dragging || event.pointerId !== pointerId) return;
+      if (!dragging || !stage) return;
+
+      const stageRect = stage.getBoundingClientRect();
 
       const deltaX = event.clientX - startX;
       const deltaY = event.clientY - startY;
@@ -332,324 +577,556 @@ document.addEventListener("DOMContentLoaded", () => {
         moved = true;
       }
 
-      const stageRect = stage.getBoundingClientRect();
-      const jellyRect = jelly.getBoundingClientRect();
+      let nextLeft = initialLeft + deltaX;
+      let nextTop = initialTop + deltaY;
 
-      const maxLeft = stageRect.width - jellyRect.width;
-      const maxTop = stageRect.height - jellyRect.height;
+      const maxLeft = stageRect.width - jelly.offsetWidth;
+      const maxTop = stageRect.height - jelly.offsetHeight;
 
-      const nextLeft = Math.max(
-        0,
-        Math.min(maxLeft, initialLeft + deltaX)
-      );
+      nextLeft = Math.max(0, Math.min(nextLeft, maxLeft));
+      nextTop = Math.max(0, Math.min(nextTop, maxTop));
 
-      const nextTop = Math.max(
-        0,
-        Math.min(maxTop, initialTop + deltaY)
-      );
+      jelly.style.left = `${nextLeft}px`;
+      jelly.style.top = `${nextTop}px`;
     });
 
-    function releaseJelly(event) {
-      if (!dragging || event.pointerId !== pointerId) return;
+    function releaseJelly() {
+      if (!dragging) return;
 
       dragging = false;
-      pointerId = null;
 
-      jelly.classList.remove("dragging");
-      jelly.style.transform = "";
+      jelly.style.animationPlayState = "running";
+      jelly.style.zIndex = "3";
 
-      jelly.classList.remove("squished");
-
-      requestAnimationFrame(() => {
-        jelly.classList.add("squished");
-      });
-
-      window.setTimeout(() => {
-        jelly.classList.remove("squished");
-      }, 450);
+      if (moved) {
+        jelly.animate(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.04)" },
+            { transform: "scale(1)" }
+          ],
+          {
+            duration: 350,
+            easing: "cubic-bezier(.2,.8,.2,1)"
+          }
+        );
+      }
     }
 
     jelly.addEventListener("pointerup", releaseJelly);
     jelly.addEventListener("pointercancel", releaseJelly);
 
-    jelly.addEventListener("lostpointercapture", () => {
-      dragging = false;
-      jelly.classList.remove("dragging");
-      jelly.style.transform = "";
+    jelly.addEventListener("click", () => {
+      if (currentMode !== "ground" || moved) return;
+
+      jelly.animate(
+        [
+          { transform: "scale(1)" },
+          { transform: "scale(1.08) rotate(-3deg)" },
+          { transform: "scale(.96) rotate(2deg)" },
+          { transform: "scale(1) rotate(0deg)" }
+        ],
+        {
+          duration: 500,
+          easing: "cubic-bezier(.2,.8,.2,1)"
+        }
+      );
     });
-  }
+  });
 
-  stageJellies.forEach(makeJellyInteractive);
+  // ==========================================
+  // PART 2 CONTINUES:
+  // BREATHING RHYTHMS + FOCUS TIMER
+  // ==========================================
+    // ==========================================
+  // BREATHING MODE — RHYTHM OPTIONS
+  // ==========================================
 
-  function renderGroundControls() {
-    controls.innerHTML = `
-      <div class="ground-controls">
-        <p class="control-prompt" id="groundPrompt">
-          ${groundingPrompts[0]}
-        </p>
-        <button class="control-button primary" id="nextGroundPrompt">
-          A little more
-        </button>
-        <button class="control-button" id="resetJellies">
-          Reset shapes
-        </button>
-      </div>
-    `;
+  const breathCircle =
+    $("#breathCircle") ||
+    $(".breath-circle") ||
+    $(".breathing-circle") ||
+    $("#breathGuide");
 
-    let promptIndex = 0;
+  const breathLabel =
+    $("#breathLabel") ||
+    $("#breathText") ||
+    $("#breathPhase") ||
+    $(".breath-label") ||
+    $(".breathing-label");
 
-    $("#nextGroundPrompt")?.addEventListener("click", () => {
-      promptIndex = (promptIndex + 1) % groundingPrompts.length;
+  const breathStatus =
+    $("#breathStatus") ||
+    $(".breath-status");
 
-      const prompt = $("#groundPrompt");
+  const breathingOptions = [
+    {
+      name: "Soft",
+      label: "Inhale 4 · Exhale 6",
+      inhale: 4,
+      hold: 0,
+      exhale: 6
+    },
+    {
+      name: "Balanced",
+      label: "Inhale 4 · Exhale 4",
+      inhale: 4,
+      hold: 0,
+      exhale: 4
+    },
+    {
+      name: "Slow",
+      label: "Inhale 5 · Exhale 5",
+      inhale: 5,
+      hold: 0,
+      exhale: 5
+    },
+    {
+      name: "4–7–8",
+      label: "Inhale 4 · Hold 7 · Exhale 8",
+      inhale: 4,
+      hold: 7,
+      exhale: 8
+    }
+  ];
 
-      if (prompt) {
-        prompt.textContent = groundingPrompts[promptIndex];
-      }
-    });
+  let selectedBreathing = 0;
+  let breathingActive = false;
+  let breathingTimeout = null;
+  let breathingCycle = 0;
 
-    $("#resetJellies")?.addEventListener("click", resetJellies);
-  }
-
-  // =========================================
-  // BREATHING MODE
-  // =========================================
-
-  const breathPhase = $("#breathPhase");
-  const breathCount = $("#breathCount");
-  const breathCircle = $(".breath-circle", stage);
-
-  let breathingInterval = null;
-  let breathStarted = false;
-  let breathElapsed = 0;
-
-  const inhaleDuration = 4;
-  const exhaleDuration = 6;
-  const breathCycle = inhaleDuration + exhaleDuration;
-
-  function updateBreathingDisplay() {
-    const phaseTime = breathElapsed % breathCycle;
-    const isInhaling = phaseTime < inhaleDuration;
-
-    const phaseDuration = isInhaling
-      ? inhaleDuration
-      : exhaleDuration;
-
-    const phaseElapsed = isInhaling
-      ? phaseTime
-      : phaseTime - inhaleDuration;
-
-    const remaining = Math.max(
-      1,
-      phaseDuration - Math.floor(phaseElapsed)
+  function getBreathCircle() {
+    return (
+      $("#breathCircle") ||
+      $(".breath-circle") ||
+      $(".breathing-circle") ||
+      $("#breathGuide")
     );
-
-    const phaseName = isInhaling
-      ? "Breathe in"
-      : "Breathe out";
-
-    if (breathPhase) {
-      breathPhase.textContent = phaseName;
-      breathPhase.dataset.phase = isInhaling ? "in" : "out";
-    }
-
-    if (breathCount) {
-      breathCount.textContent = String(remaining);
-    }
-
-    stage.dataset.breathPhase = isInhaling ? "in" : "out";
   }
 
-  function resetBreathAnimation() {
-    if (!breathCircle) return;
+  function getBreathLabel() {
+    return (
+      $("#breathLabel") ||
+      $("#breathText") ||
+      $("#breathPhase") ||
+      $(".breath-label") ||
+      $(".breathing-label")
+    );
+  }
 
-    breathCircle.style.animation = "none";
-    void breathCircle.offsetWidth;
-    breathCircle.style.animation = "";
-    breathCircle.style.animationPlayState =
-      breathStarted ? "running" : "paused";
+  function updateBreathText(text) {
+    const label = getBreathLabel();
+
+    if (label) {
+      label.textContent = text;
+
+      label.animate(
+        [
+          {
+            opacity: 0.35,
+            transform: "translateY(5px)"
+          },
+          {
+            opacity: 1,
+            transform: "translateY(0)"
+          }
+        ],
+        {
+          duration: 450,
+          easing: "ease-out"
+        }
+      );
+    }
+
+    if (breathStatus) {
+      breathStatus.textContent = text;
+    }
+
+    if (stageHint) {
+      stageHint.textContent = text;
+    }
+  }
+
+  function animateBreathCircle(scale, duration) {
+    const circle = getBreathCircle();
+
+    if (!circle) return;
+
+    circle.getAnimations().forEach((animation) => {
+      animation.cancel();
+    });
+
+    circle.animate(
+      [
+        {
+          transform: "scale(1)",
+          borderRadius: "50%"
+        },
+        {
+          transform: `scale(${scale})`,
+          borderRadius: "50%"
+        }
+      ],
+      {
+        duration: duration * 1000,
+        easing: "cubic-bezier(.45, 0, .25, 1)",
+        fill: "forwards"
+      }
+    );
+  }
+
+  function resetBreathCircle() {
+    const circle = getBreathCircle();
+
+    if (!circle) return;
+
+    circle.getAnimations().forEach((animation) => {
+      animation.cancel();
+    });
+
+    circle.style.transform = "scale(1)";
+    circle.style.borderRadius = "50%";
+  }
+
+  function runBreathingPhase(phase) {
+    if (!breathingActive || currentMode !== "breathe") return;
+
+    const rhythm = breathingOptions[selectedBreathing];
+
+    if (phase === "inhale") {
+      breathingCycle++;
+
+      updateBreathText("Breathe in");
+
+      animateBreathCircle(1.32, rhythm.inhale);
+
+      breathingTimeout = setTimeout(() => {
+        if (rhythm.hold > 0) {
+          runBreathingPhase("hold");
+        } else {
+          runBreathingPhase("exhale");
+        }
+      }, rhythm.inhale * 1000);
+
+      return;
+    }
+
+    if (phase === "hold") {
+      updateBreathText("Hold gently");
+
+      breathingTimeout = setTimeout(() => {
+        runBreathingPhase("exhale");
+      }, rhythm.hold * 1000);
+
+      return;
+    }
+
+    if (phase === "exhale") {
+      updateBreathText("Breathe out");
+
+      animateBreathCircle(0.78, rhythm.exhale);
+
+      breathingTimeout = setTimeout(() => {
+        runBreathingPhase("inhale");
+      }, rhythm.exhale * 1000);
+    }
   }
 
   function startBreathing() {
-    if (breathStarted) return;
+    stopBreathing();
 
-    breathStarted = true;
-    stage.classList.add("breathing-active");
+    breathingActive = true;
+    breathingCycle = 0;
 
-    if (breathCircle) {
-      breathCircle.style.animationPlayState = "running";
+    const circle = getBreathCircle();
+
+    if (circle) {
+      circle.style.transformOrigin = "center center";
+      circle.style.willChange = "transform";
     }
 
-    breathingInterval = window.setInterval(() => {
-      breathElapsed += 1;
-      updateBreathingDisplay();
-    }, 1000);
-
-    updateBreathingDisplay();
-
-    const button = $("#breathToggle");
-    if (button) button.textContent = "Pause breathing";
+    runBreathingPhase("inhale");
+    updateBreathingButton();
   }
 
   function pauseBreathing() {
-    if (!breathStarted) return;
+    breathingActive = false;
 
-    breathStarted = false;
-
-    if (breathingInterval) {
-      clearInterval(breathingInterval);
-      breathingInterval = null;
+    if (breathingTimeout) {
+      clearTimeout(breathingTimeout);
+      breathingTimeout = null;
     }
 
-    if (breathCircle) {
-      breathCircle.style.animationPlayState = "paused";
+    const circle = getBreathCircle();
+
+    if (circle) {
+      circle.getAnimations().forEach((animation) => {
+        animation.pause();
+      });
     }
 
-    const button = $("#breathToggle");
-    if (button) button.textContent = "Continue breathing";
+    updateBreathText("Take a moment");
+
+    updateBreathingButton();
   }
 
   function stopBreathing() {
-    if (breathingInterval) {
-      clearInterval(breathingInterval);
-      breathingInterval = null;
+    breathingActive = false;
+
+    if (breathingTimeout) {
+      clearTimeout(breathingTimeout);
+      breathingTimeout = null;
     }
 
-    breathStarted = false;
-    breathElapsed = 0;
+    resetBreathCircle();
+  }
 
-    stage.classList.remove("breathing-active");
-    delete stage.dataset.breathPhase;
+  function updateBreathingButton() {
+    const button =
+      $("#breathingToggle") ||
+      $("#pauseBreathing") ||
+      $("#pauseButton");
 
-    if (breathCircle) {
-      breathCircle.style.animationPlayState = "paused";
-      resetBreathAnimation();
-    }
+    if (!button) return;
 
-    if (breathPhase) {
-      breathPhase.textContent = "Ready";
-      breathPhase.dataset.phase = "ready";
-    }
+    button.textContent = breathingActive
+      ? "Pause breathing"
+      : "Resume breathing";
 
-    if (breathCount) {
-      breathCount.textContent = "Follow the circle";
-    }
-
-    const button = $("#breathToggle");
-    if (button) button.textContent = "Start breathing";
+    button.setAttribute(
+      "aria-pressed",
+      String(breathingActive)
+    );
   }
 
   function renderBreathingControls() {
-    controls.innerHTML = `
-      <div class="breathing-controls">
-        <button class="control-button primary" id="breathToggle" type="button">
-          ${breathStarted ? "Pause breathing" : "Start breathing"}
-        </button>
-        <button class="control-button" id="breathReset" type="button">
-          Start over
-        </button>
-      </div>
-    `;
+    clearControls();
 
-    $("#breathToggle")?.addEventListener("click", () => {
-      if (breathStarted) {
-        pauseBreathing();
-      } else {
-        startBreathing();
+    if (!controls) return;
+
+    const rhythmGroup = document.createElement("div");
+    rhythmGroup.className = "breathing-options";
+
+    const rhythmTitle = document.createElement("p");
+    rhythmTitle.className = "control-label";
+    rhythmTitle.textContent = "Choose your rhythm";
+
+    rhythmGroup.appendChild(rhythmTitle);
+
+    breathingOptions.forEach((rhythm, index) => {
+      const button = createButton(
+        rhythm.name,
+        "control-button rhythm-option",
+        () => {
+          selectedBreathing = index;
+
+          $$(".rhythm-option", rhythmGroup).forEach(
+            (option, optionIndex) => {
+              const selected = optionIndex === index;
+
+              option.classList.toggle("selected", selected);
+              option.setAttribute(
+                "aria-pressed",
+                String(selected)
+              );
+            }
+          );
+
+          if (breathingActive) {
+            startBreathing();
+          }
+
+          const description =
+            $("#breathingDescription") ||
+            $("#breathingRhythm") ||
+            $(".breathing-description");
+
+          if (description) {
+            description.textContent = rhythm.label;
+          }
+        }
+      );
+
+      if (index === selectedBreathing) {
+        button.classList.add("selected");
       }
+
+      button.setAttribute(
+        "aria-pressed",
+        String(index === selectedBreathing)
+      );
+
+      rhythmGroup.appendChild(button);
     });
 
-    $("#breathReset")?.addEventListener("click", () => {
-      stopBreathing();
-      startBreathing();
-    });
+    controls.appendChild(rhythmGroup);
+
+    const pauseBreathButton = createButton(
+      breathingActive ? "Pause breathing" : "Resume breathing",
+      "control-button",
+      () => {
+        if (breathingActive) {
+          pauseBreathing();
+        } else {
+          startBreathing();
+        }
+      }
+    );
+
+    pauseBreathButton.id = "breathingToggle";
+    controls.appendChild(pauseBreathButton);
+
+    updateBreathingButton();
   }
 
-  // =========================================
+  // ==========================================
   // FOCUS TIMER
-  // =========================================
+  // ==========================================
 
-  const timerText = $("#timerText");
-  const timerProgress = $("#timerProgress");
+  const timerDisplay =
+    $("#timerDisplay") ||
+    $("#focusTimer") ||
+    $(".timer-display");
 
-  const timerCircumference = 678.58;
+  const timerProgress =
+    $("#timerProgress") ||
+    $(".timer-progress") ||
+    $("#focusProgress");
 
-  let timerDuration = 25 * 60;
+  const timerMessage =
+    $("#timerMessage") ||
+    $(".timer-message");
+
+  let timerDuration = 30 * 60;
   let timerRemaining = timerDuration;
   let timerInterval = null;
   let timerRunning = false;
-  let timerEndTime = 0;
+  let timerEndTime = null;
 
   function formatTime(seconds) {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
+    const safeSeconds = Math.max(0, Math.floor(seconds));
+
+    const minutes = Math.floor(safeSeconds / 60);
+    const remainder = safeSeconds % 60;
 
     return (
       String(minutes).padStart(2, "0") +
       ":" +
-      String(remainingSeconds).padStart(2, "0")
+      String(remainder).padStart(2, "0")
     );
   }
 
   function updateTimerDisplay() {
-    if (timerText) {
-      timerText.textContent = formatTime(timerRemaining);
+    if (timerDisplay) {
+      timerDisplay.textContent = formatTime(timerRemaining);
     }
 
-    if (timerProgress) {
-      const progress =
-        timerDuration > 0
-          ? timerRemaining / timerDuration
-          : 1;
+    const minutesText = Math.ceil(timerRemaining / 60);
 
-      timerProgress.style.strokeDasharray =
-        String(timerCircumference);
-
-      timerProgress.style.strokeDashoffset =
-        String(timerCircumference * (1 - progress));
-    }
-
-    const toggle = $("#timerToggle");
-
-    if (toggle) {
-      toggle.textContent = timerRunning
-        ? "Pause timer"
-        : "Start focus";
+    if (timerMessage && !timerRunning) {
+      timerMessage.textContent =
+        timerRemaining === 0
+          ? "You made it through. Take a little rest."
+          : `${minutesText} minute${minutesText === 1 ? "" : "s"} to yourself`;
     }
   }
 
-  function setTimerDuration(minutes) {
-    pauseTimer();
+  function updateTimerRing() {
+    if (!timerProgress) return;
 
-    timerDuration = Math.max(
-      1,
-      Math.min(180, Number(minutes) || 25)
-    ) * 60;
+    const radius =
+      Number(timerProgress.getAttribute("r")) || 108;
+
+    const circumference = 2 * Math.PI * radius;
+
+    const progress =
+      timerDuration > 0
+        ? timerRemaining / timerDuration
+        : 0;
+
+    timerProgress.style.strokeDasharray =
+      `${circumference}`;
+
+    timerProgress.style.strokeDashoffset =
+      `${circumference * (1 - progress)}`;
+  }
+
+  function stopTimer() {
+    timerRunning = false;
+
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    timerEndTime = null;
+
+    updateTimerDisplay();
+    updateTimerRing();
+  }
+
+  function pauseTimer() {
+    if (!timerRunning) return;
+
+    if (timerEndTime) {
+      timerRemaining = Math.max(
+        0,
+        Math.ceil((timerEndTime - Date.now()) / 1000)
+      );
+    }
+
+    stopTimer();
+  }
+
+  function resetTimer() {
+    stopTimer();
 
     timerRemaining = timerDuration;
 
     updateTimerDisplay();
-    renderFocusControls();
+    updateTimerRing();
+
+    if (timerMessage) {
+      timerMessage.textContent =
+        "You can begin whenever you're ready.";
+    }
   }
 
   function finishTimer() {
-    pauseTimer();
+    stopTimer();
 
     timerRemaining = 0;
+
     updateTimerDisplay();
+    updateTimerRing();
 
-    const toggle = $("#timerToggle");
-
-    if (toggle) {
-      toggle.textContent = "Start again";
+    if (timerMessage) {
+      timerMessage.textContent =
+        "A little focus, completed. Take a breath.";
     }
 
-    if (timerText) {
-      timerText.classList.add("timer-finished");
+    const finishText =
+      $("#timerFinishMessage") ||
+      $("#focusFinishMessage");
 
-      window.setTimeout(() => {
-        timerText.classList.remove("timer-finished");
-      }, 1200);
+    if (finishText) {
+      finishText.textContent = "You did enough for now.";
+    }
+
+    const finishAnimation = $("#focusGuide");
+
+    if (finishAnimation) {
+      finishAnimation.animate(
+        [
+          { transform: "scale(1)", opacity: 1 },
+          { transform: "scale(1.08)", opacity: 0.7 },
+          { transform: "scale(1)", opacity: 1 }
+        ],
+        {
+          duration: 900,
+          easing: "ease-out"
+        }
+      );
     }
   }
 
@@ -663,398 +1140,594 @@ document.addEventListener("DOMContentLoaded", () => {
     timerRunning = true;
     timerEndTime = Date.now() + timerRemaining * 1000;
 
-    timerInterval = window.setInterval(() => {
+    if (timerMessage) {
+      timerMessage.textContent =
+        "One thing at a time. You can pause whenever you need.";
+    }
+
+    timerInterval = setInterval(() => {
       timerRemaining = Math.max(
         0,
         Math.ceil((timerEndTime - Date.now()) / 1000)
       );
 
       updateTimerDisplay();
+      updateTimerRing();
 
       if (timerRemaining <= 0) {
         finishTimer();
       }
     }, 250);
 
-    updateTimerDisplay();
+    renderFocusControls();
   }
 
-  function pauseTimer() {
-    if (timerInterval) {
-      clearInterval(timerInterval);
-      timerInterval = null;
+  function setTimerDuration(minutes) {
+    const parsed = Number(minutes);
+
+    if (
+      !Number.isFinite(parsed) ||
+      parsed < 1 ||
+      parsed > 180
+    ) {
+      return;
     }
 
-    if (timerRunning) {
-      timerRemaining = Math.max(
-        0,
-        Math.ceil((timerEndTime - Date.now()) / 1000)
-      );
-    }
+    stopTimer();
 
-    timerRunning = false;
-    updateTimerDisplay();
-  }
-
-  function resetTimer() {
-    pauseTimer();
+    timerDuration = Math.round(parsed * 60);
     timerRemaining = timerDuration;
+
     updateTimerDisplay();
+    updateTimerRing();
+
+    renderFocusControls();
   }
 
   function renderFocusControls() {
-    controls.innerHTML = `
-      <div class="focus-controls">
-        <div class="timer-presets">
-          <button class="control-button timer-preset" data-minutes="5">5 min</button>
-          <button class="control-button timer-preset" data-minutes="10">10 min</button>
-          <button class="control-button timer-preset" data-minutes="15">15 min</button>
-          <button class="control-button timer-preset" data-minutes="25">25 min</button>
-        </div>
+    clearControls();
 
-        <div class="timer-custom">
-          <label for="customMinutes">Custom minutes</label>
-          <input
-            class="control-input"
-            id="customMinutes"
-            type="number"
-            min="1"
-            max="180"
-            value="${Math.round(timerDuration / 60)}"
-          >
-          <button class="control-button" id="setCustomTimer">Set</button>
-        </div>
+    if (!controls) return;
 
-        <div class="timer-actions">
-          <button class="control-button primary" id="timerToggle">
-            ${timerRunning ? "Pause timer" : "Start focus"}
-          </button>
-          <button class="control-button" id="timerReset">
-            Reset
-          </button>
-        </div>
-      </div>
-    `;
+    const presets = [5, 10, 15, 25];
 
-    $$(".timer-preset", controls).forEach((button) => {
-      const minutes = Number(button.dataset.minutes);
+    const presetGroup = document.createElement("div");
+    presetGroup.className = "timer-presets";
 
-      button.classList.toggle(
-        "selected",
-        timerDuration === minutes * 60
+    presets.forEach((minutes) => {
+      const button = createButton(
+        `${minutes} min`,
+        "control-button timer-preset",
+        () => setTimerDuration(minutes)
       );
 
-      button.addEventListener("click", () => {
-        setTimerDuration(minutes);
-      });
-    });
-
-    $("#setCustomTimer")?.addEventListener("click", () => {
-      const value = Number($("#customMinutes")?.value);
-
-      if (value >= 1 && value <= 180) {
-        setTimerDuration(value);
+      if (timerDuration === minutes * 60) {
+        button.classList.add("selected");
       }
+
+      presetGroup.appendChild(button);
     });
 
-    $("#timerToggle")?.addEventListener("click", () => {
-      if (timerRunning) {
-        pauseTimer();
-      } else {
-        startTimer();
+    controls.appendChild(presetGroup);
+
+    const customGroup = document.createElement("div");
+    customGroup.className = "timer-custom";
+
+    const customLabel = document.createElement("label");
+    customLabel.textContent = "Custom minutes";
+    customLabel.setAttribute("for", "customTimerMinutes");
+
+    const customInput = document.createElement("input");
+    customInput.type = "number";
+    customInput.id = "customTimerMinutes";
+    customInput.min = "1";
+    customInput.max = "180";
+    customInput.value = String(
+      Math.round(timerDuration / 60)
+    );
+
+    customInput.className = "timer-input";
+
+    const setCustomButton = createButton(
+      "Set",
+      "control-button",
+      () => setTimerDuration(customInput.value)
+    );
+
+    customGroup.appendChild(customLabel);
+    customGroup.appendChild(customInput);
+    customGroup.appendChild(setCustomButton);
+
+    controls.appendChild(customGroup);
+
+    const actionGroup = document.createElement("div");
+    actionGroup.className = "timer-actions";
+
+    const startButton = createButton(
+      timerRunning ? "Pause focus" : "Start focus",
+      "control-button primary",
+      () => {
+        if (timerRunning) {
+          pauseTimer();
+          renderFocusControls();
+        } else {
+          startTimer();
+        }
       }
-    });
+    );
 
-    $("#timerReset")?.addEventListener("click", resetTimer);
+    startButton.id = "focusStartButton";
 
-    updateTimerDisplay();
+    const resetButton = createButton(
+      "Reset",
+      "control-button",
+      resetTimer
+    );
+
+    actionGroup.appendChild(startButton);
+    actionGroup.appendChild(resetButton);
+
+    controls.appendChild(actionGroup);
   }
 
-                            // =========================================
-  // MODE CONTROL RENDERER
-  // =========================================
-
-  function renderModeControls() {
-    if (currentMode === "breathe") {
-      renderBreathingControls();
-    } else if (currentMode === "focus") {
-      renderFocusControls();
-    } else {
-      renderGroundControls();
-    }
-  }
-
-  // =========================================
-  // AMBIENCE / WEB AUDIO
-  // =========================================
-
-  const ambienceSelect = $("#ambienceSelect");
-  const ambienceToggle = $("#ambienceToggle");
-  const ambienceIcon = $("#ambienceIcon");
-  const ambienceLabel = $("#ambienceLabel");
-  const ambienceVolume = $("#ambienceVolume");
+  // ==========================================
+  // PART 3 CONTINUES:
+  // AMBIENCE + WHITE NOISE + RESET + INIT
+  // ==========================================
+    // ==========================================
+  // AMBIENCE — WHITE NOISE
+  // ==========================================
 
   let audioContext = null;
-  let masterGain = null;
-  let ambienceSources = [];
+  let noiseSource = null;
+  let noiseFilter = null;
+  let noiseGain = null;
+
   let ambiencePlaying = false;
-  let ambienceType = ambienceSelect?.value || "rain";
-  let ambienceLevel = Number(ambienceVolume?.value || 0.25);
+  let selectedAmbience = "rain";
+
+  const ambienceTypes = {
+    rain: {
+      label: "Rain",
+      frequency: 850,
+      filterType: "lowpass"
+    },
+
+    waves: {
+      label: "Ocean waves",
+      frequency: 420,
+      filterType: "lowpass"
+    },
+
+    forest: {
+      label: "Forest",
+      frequency: 1800,
+      filterType: "bandpass"
+    },
+
+    white: {
+      label: "White noise",
+      frequency: 4000,
+      filterType: "highpass"
+    }
+  };
 
   function updateAmbienceButton() {
+    if (ambienceIcon) {
+      ambienceIcon.textContent = ambiencePlaying
+        ? "Ⅱ"
+        : "▶";
+    }
+
     if (ambienceLabel) {
       ambienceLabel.textContent = ambiencePlaying
-        ? "Pause ambience"
-        : "Play ambience";
+        ? "Pause sound"
+        : "Play sound";
     }
 
-    if (ambienceIcon) {
-      ambienceIcon.textContent = ambiencePlaying ? "Ⅱ" : "▶";
+    if (ambienceToggle) {
+      ambienceToggle.setAttribute(
+        "aria-pressed",
+        String(ambiencePlaying)
+      );
     }
-
-    ambienceToggle?.setAttribute(
-      "aria-pressed",
-      String(ambiencePlaying)
-    );
   }
 
-  function ensureAudioContext() {
-    if (audioContext) return true;
+  function getAudioContext() {
+    if (audioContext) return audioContext;
 
     const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
+      window.AudioContext ||
+      window.webkitAudioContext;
 
     if (!AudioContextClass) {
       if (ambienceLabel) {
-        ambienceLabel.textContent = "Audio unavailable";
+        ambienceLabel.textContent =
+          "Audio not supported";
       }
 
-      return false;
+      return null;
     }
 
     audioContext = new AudioContextClass();
 
-    masterGain = audioContext.createGain();
-    masterGain.gain.value = 0;
-    masterGain.connect(audioContext.destination);
+    noiseGain = audioContext.createGain();
+    noiseFilter = audioContext.createBiquadFilter();
 
-    return true;
+    noiseFilter.type = "lowpass";
+    noiseFilter.frequency.value = 850;
+
+    noiseGain.gain.value = 0;
+
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(audioContext.destination);
+
+    return audioContext;
   }
 
-  function createNoiseSource(type) {
-    const sampleRate = audioContext.sampleRate;
-    const bufferSize = sampleRate * 3;
+  function createNoiseSource() {
+    if (!audioContext || !noiseFilter) return;
 
-    const buffer = audioContext.createBuffer(
+    const bufferSize = audioContext.sampleRate * 3;
+
+    const noiseBuffer = audioContext.createBuffer(
       1,
       bufferSize,
-      sampleRate
+      audioContext.sampleRate
     );
 
-    const data = buffer.getChannelData(0);
+    const channelData = noiseBuffer.getChannelData(0);
 
     for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
+      channelData[i] = Math.random() * 2 - 1;
     }
 
-    const source = audioContext.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
+    noiseSource = audioContext.createBufferSource();
+    noiseSource.buffer = noiseBuffer;
+    noiseSource.loop = true;
 
-    const filter = audioContext.createBiquadFilter();
-    const gain = audioContext.createGain();
-
-    if (type === "rain") {
-      filter.type = "lowpass";
-      filter.frequency.value = 1400;
-      gain.gain.value = 0.45;
-    } else if (type === "waves") {
-      filter.type = "lowpass";
-      filter.frequency.value = 500;
-      gain.gain.value = 0.65;
-    } else if (type === "forest") {
-      filter.type = "bandpass";
-      filter.frequency.value = 2200;
-      filter.Q.value = 0.7;
-      gain.gain.value = 0.25;
-    } else if (type === "noise") {
-      filter.type = "lowpass";
-      filter.frequency.value = 9000;
-      gain.gain.value = 0.22;
-    } else {
-      filter.type = "lowpass";
-      filter.frequency.value = 900;
-      gain.gain.value = 0.35;
-    }
-
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(masterGain);
-
-    source.start();
-
-    ambienceSources.push(source, filter, gain);
+    noiseSource.connect(noiseFilter);
+    noiseSource.start();
   }
 
-  function clearAmbienceSources() {
-    ambienceSources.forEach((node) => {
-      try {
-        if (node.stop) node.stop();
-      } catch (error) {
-        // The source may already be stopped.
-      }
+  function updateAmbienceSound() {
+    if (!audioContext || !noiseFilter) return;
 
-      try {
-        node.disconnect();
-      } catch (error) {
-        // Ignore already disconnected nodes.
-      }
-    });
+    const ambience = ambienceTypes[selectedAmbience];
 
-    ambienceSources = [];
+    if (!ambience) return;
+
+    noiseFilter.type = ambience.filterType;
+    noiseFilter.frequency.setTargetAtTime(
+      ambience.frequency,
+      audioContext.currentTime,
+      0.3
+    );
   }
 
-  function startAmbience() {
-    if (ambienceType === "off") {
-      stopAmbience();
-      return;
+  function getAmbienceVolume() {
+    if (!ambienceVolume) return 0.25;
+
+    const value = Number(ambienceVolume.value);
+
+    if (!Number.isFinite(value)) return 0.25;
+
+    // Supports either 0–1 or 0–100 slider values.
+    return value > 1 ? value / 100 : value;
+  }
+
+  function playAmbience() {
+    const context = getAudioContext();
+
+    if (!context || !noiseGain) return;
+
+    if (context.state === "suspended") {
+      context.resume();
     }
 
-    if (!ensureAudioContext()) return;
-
-    if (audioContext.state === "suspended") {
-      audioContext.resume().catch(() => {
-        if (ambienceLabel) {
-          ambienceLabel.textContent = "Tap play to enable audio";
-        }
-      });
+    if (!noiseSource) {
+      createNoiseSource();
     }
 
-    clearAmbienceSources();
-    createNoiseSource(ambienceType);
+    updateAmbienceSound();
 
-    masterGain.gain.cancelScheduledValues(
-      audioContext.currentTime
+    const volume = getAmbienceVolume();
+
+    noiseGain.gain.cancelScheduledValues(
+      context.currentTime
     );
 
-    masterGain.gain.setTargetAtTime(
-      ambienceLevel,
-      audioContext.currentTime,
-      0.4
+    noiseGain.gain.setTargetAtTime(
+      volume * 0.22,
+      context.currentTime,
+      0.25
     );
 
     ambiencePlaying = true;
+
     updateAmbienceButton();
   }
 
-  function stopAmbience() {
-    ambiencePlaying = false;
-
-    if (masterGain && audioContext) {
-      masterGain.gain.cancelScheduledValues(
+  function pauseAmbience() {
+    if (audioContext && noiseGain) {
+      noiseGain.gain.cancelScheduledValues(
         audioContext.currentTime
       );
 
-      masterGain.gain.setTargetAtTime(
+      noiseGain.gain.setTargetAtTime(
         0,
         audioContext.currentTime,
-        0.25
+        0.2
       );
     }
 
-    clearAmbienceSources();
+    ambiencePlaying = false;
+
     updateAmbienceButton();
   }
 
-  ambienceSelect?.addEventListener("change", () => {
-    ambienceType = ambienceSelect.value;
-
-    if (ambienceType === "off") {
-      stopAmbience();
-    } else if (ambiencePlaying) {
-      startAmbience();
-    }
-  });
-
-  ambienceToggle?.addEventListener("click", () => {
+  function toggleAmbience() {
     if (ambiencePlaying) {
-      stopAmbience();
+      pauseAmbience();
     } else {
-      startAmbience();
+      playAmbience();
     }
-  });
+  }
 
-  ambienceVolume?.addEventListener("input", () => {
-    ambienceLevel = Number(ambienceVolume.value);
+  if (ambienceToggle) {
+    ambienceToggle.addEventListener(
+      "click",
+      toggleAmbience
+    );
+  }
 
-    if (masterGain && audioContext && ambiencePlaying) {
-      masterGain.gain.setTargetAtTime(
-        ambienceLevel,
+  if (ambienceSelect) {
+    ambienceSelect.addEventListener("change", () => {
+      selectedAmbience = ambienceSelect.value;
+
+      // Match the available select option values.
+      if (!ambienceTypes[selectedAmbience]) {
+        selectedAmbience = "rain";
+      }
+
+      updateAmbienceSound();
+
+      if (ambiencePlaying) {
+        playAmbience();
+      }
+    });
+
+    if (ambienceTypes[ambienceSelect.value]) {
+      selectedAmbience = ambienceSelect.value;
+    }
+  }
+
+  if (ambienceVolume) {
+    ambienceVolume.addEventListener("input", () => {
+      if (!audioContext || !noiseGain) return;
+
+      const volume = getAmbienceVolume();
+
+      noiseGain.gain.setTargetAtTime(
+        ambiencePlaying ? volume * 0.22 : 0,
         audioContext.currentTime,
-        0.15
+        0.1
       );
-    }
-  });
+    });
+  }
 
   updateAmbienceButton();
 
-  // =========================================
-  // LITTLE PAUSE
-  // =========================================
-
-  const pauseButton = $("#pauseButton");
-  const pauseHeart = $("#pauseHeart");
-  const pauseMessage = $("#pauseMessage");
+  // ==========================================
+  // PAUSE / LITTLE HEART MESSAGE
+  // ==========================================
 
   const pauseMessages = [
-    "You made a little room for yourself.",
-    "A pause doesn't have to be productive.",
-    "You can carry this calm with you.",
-    "One moment at a time is enough.",
-    "Let this be a softer part of your day.",
+    "You can pause without earning it.",
+    "Let this moment be enough.",
+    "Nothing needs to happen right now.",
+    "Take a breath. You're still here.",
+    "A small pause is still a pause.",
+    "You don't have to do everything today.",
+    "Rest is part of the process."
   ];
 
-  let pauseIndex = -1;
+  let pauseMessageIndex = -1;
 
-  pauseButton?.addEventListener("click", () => {
-    pauseIndex = (pauseIndex + 1) % pauseMessages.length;
+  function showPauseMessage() {
+    if (!pauseMessage) return;
 
-    if (pauseMessage) {
-      pauseMessage.textContent = pauseMessages[pauseIndex];
-    }
+    pauseMessageIndex =
+      (pauseMessageIndex + 1) % pauseMessages.length;
 
-    if (pauseHeart) {
-      pauseHeart.classList.remove("heart-beat");
+    pauseMessage.textContent =
+      pauseMessages[pauseMessageIndex];
 
-      requestAnimationFrame(() => {
-        pauseHeart.classList.add("heart-beat");
-      });
-    }
-  });
+    pauseMessage.animate(
+      [
+        {
+          opacity: 0,
+          transform: "translateY(8px)"
+        },
+        {
+          opacity: 1,
+          transform: "translateY(0)"
+        }
+      ],
+      {
+        duration: 500,
+        easing: "ease-out"
+      }
+    );
+  }
 
-  // =========================================
-  // RESET STAGE
-  // =========================================
+  if (pauseHeart) {
+    pauseHeart.addEventListener("click", () => {
+      showPauseMessage();
 
-  resetSpace?.addEventListener("click", () => {
-    resetJellies();
+      pauseHeart.animate(
+        [
+          { transform: "scale(1)" },
+          { transform: "scale(1.22)" },
+          { transform: "scale(0.96)" },
+          { transform: "scale(1)" }
+        ],
+        {
+          duration: 550,
+          easing: "cubic-bezier(.2,.8,.2,1)"
+        }
+      );
+    });
+  }
+
+  // ==========================================
+  // GENERAL PAUSE BUTTON
+  // ==========================================
+
+  function updatePauseButton() {
+    if (!pauseButton) return;
 
     if (currentMode === "breathe") {
-      stopBreathing();
+      pauseButton.textContent = breathingActive
+        ? "Pause breathing"
+        : "Resume breathing";
+
+      return;
     }
 
     if (currentMode === "focus") {
-      resetTimer();
+      pauseButton.textContent = timerRunning
+        ? "Pause focus"
+        : "Resume focus";
+
+      return;
+    }
+
+    pauseButton.textContent = isPaused
+      ? "Resume space"
+      : "Pause space";
+  }
+
+  if (pauseButton) {
+    pauseButton.addEventListener("click", () => {
+      if (currentMode === "breathe") {
+        if (breathingActive) {
+          pauseBreathing();
+        } else {
+          startBreathing();
+        }
+
+        updatePauseButton();
+        return;
+      }
+
+      if (currentMode === "focus") {
+        if (timerRunning) {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+
+        renderFocusControls();
+        updatePauseButton();
+        return;
+      }
+
+      isPaused = !isPaused;
+
+      $$(".jelly").forEach((jelly) => {
+        jelly.style.animationPlayState =
+          isPaused ? "paused" : "running";
+      });
+
+      if (stage) {
+        stage.classList.toggle("paused", isPaused);
+      }
+
+      updatePauseButton();
+    });
+  }
+
+  // ==========================================
+  // RESET SPACE
+  // ==========================================
+
+  function resetSpaceToDefault() {
+    stopBreathing();
+    stopTimer();
+
+    timerRemaining = timerDuration;
+
+    resetGrounding();
+
+    isPaused = false;
+
+    if (stage) {
+      stage.classList.remove("paused");
+    }
+
+    $$(".jelly").forEach((jelly) => {
+      jelly.style.animationPlayState = "running";
+    });
+
+    if (pauseMessage) {
+      pauseMessage.textContent =
+        "A little space to breathe.";
+    }
+
+    setMode("ground");
+
+    updateTimerDisplay();
+    updateTimerRing();
+    updatePauseButton();
+  }
+
+  if (resetSpace) {
+    resetSpace.addEventListener(
+      "click",
+      resetSpaceToDefault
+    );
+  }
+
+  // ==========================================
+  // ESCAPE KEY — CLOSE MOBILE MENU
+  // ==========================================
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeMobileMenu();
     }
   });
 
-  // =========================================
+  // ==========================================
   // INITIALIZE
-  // =========================================
+  // ==========================================
 
-  renderGroundControls();
-  resetJellies();
-  updateTimerDisplay();
-  stopBreathing();
-  setMode("ground", false);
+  function initializeSoftSpace() {
+    updateAmbienceButton();
+    updateTimerDisplay();
+    updateTimerRing();
+
+    renderGroundControls();
+
+    setMode("ground");
+
+    updatePauseButton();
+
+    if (reminderMessage) {
+      reminderMessage.textContent =
+        reminders[reminderIndex];
+    }
+
+    // Keep the stage animations ready.
+    if (stage) {
+      stage.classList.add("ready");
+    }
+  }
+
+  initializeSoftSpace();
+
+  // ==========================================
+  // END OF SOFT SPACE SCRIPT
+  // ==========================================
 });
