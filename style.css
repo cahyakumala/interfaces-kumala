@@ -1019,3 +1019,76 @@ body {
   .hero-orb, .hero-decoration, .mode-art, .thought-shape { animation: none !important; }
   .mode-card { transition: none; }
 }
+
+
+/* Sensory tools replace the passive floating-shape demo */
+.stage[data-mode="ground"] .jelly,
+.stage[data-mode="ground"] .stage-cloud,
+.stage[data-mode="ground"] .stage-spark { opacity: 0 !important; pointer-events:none !important; }
+.sensory-canvas {
+  position:absolute;
+  inset:0;
+  z-index:3;
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
+  cursor:crosshair;
+}
+.stage[data-mode="ground"] .stage-hint {
+  z-index:5;
+  bottom:14px;
+  padding:8px 14px;
+  border:1px solid rgba(255,255,255,.48);
+  border-radius:999px;
+  background:rgba(255,250,247,.54);
+  backdrop-filter:blur(12px);
+  color:rgba(65,54,77,.72);
+}
+.stage[data-mode="ground"]::before {
+  content:"SOFT SPACE  /  SENSORY STUDIO";
+  z-index:6;
+  color:rgba(77,64,88,.55);
+}
+.sensory-tool-tabs {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  width:100%;
+}
+.sensory-tool-button {
+  border:1px solid rgba(121,100,143,.16) !important;
+  border-radius:999px !important;
+  padding:12px 18px !important;
+  background:rgba(255,255,255,.56) !important;
+  color:#72657f !important;
+  font-size:11px !important;
+  transition:transform .25s ease, background .25s ease, box-shadow .25s ease;
+}
+.sensory-tool-button:hover { transform:translateY(-3px); }
+.sensory-tool-button.active {
+  background:#77638f !important;
+  color:white !important;
+  box-shadow:0 9px 24px rgba(105,84,130,.22);
+}
+.sensory-actions {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  width:100%;
+  margin-top:6px;
+}
+.sensory-actions button {
+  border:0 !important;
+  background:transparent !important;
+  color:#877993 !important;
+  box-shadow:none !important;
+  font-size:10px !important;
+}
+@media(max-width:650px){
+  .sensory-tool-tabs { gap:6px; }
+  .sensory-tool-button { padding:10px 13px !important; font-size:10px !important; }
+  .sensory-canvas { touch-action:none; }
+}
