@@ -2,363 +2,387 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta name="theme-color" content="#f7f5f2">
-  <meta name="description" content="Soft Space is a little interactive sensory sanctuary for moments when your mind needs a pause.">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f5f1" />
   <title>Soft Space — A Sensory Sanctuary</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
+  <div class="site-shell">
 
-  <!-- Mobile navigation -->
-  <button class="mobile-menu" id="mobileMenu"
-    aria-label="Open navigation" aria-expanded="false">
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
-
-  <aside class="sidebar" id="sidebar">
-    <a href="#home" class="brand">
-      <span class="brand-symbol">s.</span>
-      <span>soft space</span>
-    </a>
-
-    <p class="sidebar-label">YOUR LITTLE SPACE</p>
-
-    <nav class="side-nav" aria-label="Main navigation">
-      <a href="#home" class="nav-link active">
-        <span class="nav-icon">⌂</span>
-        <span>Home</span>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <a href="#home" class="brand" aria-label="Soft Space home">
+        <span class="brand-mark">s.</span>
+        <span>soft space</span>
       </a>
 
-      <a href="#explore" class="nav-link">
-        <span class="nav-icon">✳</span>
-        <span>Explore</span>
-      </a>
+      <div class="sidebar-label">YOUR LITTLE SPACE</div>
 
-      <a href="#experience" class="nav-link">
-        <span class="nav-icon">◉</span>
-        <span>My Space</span>
-      </a>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a href="#home" class="nav-link active">
+          <span class="nav-icon">⌂</span>
+          <span>Home</span>
+        </a>
+        <a href="#explore" class="nav-link">
+          <span class="nav-icon">✳</span>
+          <span>Explore</span>
+        </a>
+        <a href="#my-space" class="nav-link">
+          <span class="nav-icon">◉</span>
+          <span>My Space</span>
+        </a>
+        <a href="#about" class="nav-link">
+          <span class="nav-icon">♡</span>
+          <span>About</span>
+        </a>
+      </nav>
 
-      <a href="#about" class="nav-link">
-        <span class="nav-icon">♡</span>
-        <span>About</span>
-      </a>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="sidebar-cloud">☁</div>
-      <p>A gentle reminder</p>
-      <span>You don't have to do everything at once.</span>
-    </div>
-
-    <div class="sidebar-credit">
-      KARTIKA KUMALA<br>
-      <span>CCT360 · 2026</span>
-    </div>
-  </aside>
-
-  <main class="main-content">
-
-    <!-- Home -->
-    <section class="hero-section" id="home">
-      <div class="hero-topline">
-        <span>AN INTERACTIVE SENSORY SANCTUARY</span>
-        <span class="availability">
-          <i></i> A SPACE TO PAUSE
-        </span>
+      <!-- Rotating reminder -->
+      <div class="reminder-card" id="reminderCard">
+        <div class="reminder-icon" aria-hidden="true">☁</div>
+        <p class="reminder-heading">A gentle reminder</p>
+        <p class="reminder-message" id="reminderMessage" aria-live="polite">
+          You don't have to do everything at once.
+        </p>
+        <button class="reminder-refresh" id="newReminder" type="button">
+          another little thought ↗
+        </button>
       </div>
 
-      <div class="hero-content">
-        <div class="hero-copy">
-          <p class="eyebrow">WELCOME TO YOUR LITTLE ESCAPE</p>
+      <div class="sidebar-bottom">
+        <div class="student-credit">KARTIKA KUMALA</div>
+        <div class="course-credit">CCT360 · 2026</div>
 
-          <h1>
-            A softer place<br>
-            for a <span>busy mind.</span>
-          </h1>
+        <button
+          class="theme-toggle"
+          id="themeToggle"
+          type="button"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+        >
+          <span class="theme-icon" id="themeIcon">☾</span>
+          <span id="themeLabel">Night mode</span>
+        </button>
+      </div>
+    </aside>
 
-          <p class="hero-description">
-            When everything feels a little too much,
-            take a moment to slow down. Explore, breathe,
-            and find your own rhythm.
-          </p>
+    <!-- Main content -->
+    <main class="main-content">
 
-          <div class="hero-actions">
-            <a href="#explore" class="primary-button">
-              Find your space <span>↗</span>
-            </a>
-            <span class="hero-note">No pressure. No expectations.</span>
-          </div>
+      <!-- Top bar -->
+      <header class="topbar">
+        <p class="topbar-note">AN INTERACTIVE SENSORY SANCTUARY</p>
+        <div class="topbar-status">
+          <span class="status-dot"></span>
+          <span>A SPACE TO PAUSE</span>
         </div>
 
-        <div class="hero-art" aria-hidden="true">
-          <div class="art-orbit orbit-one"></div>
-          <div class="art-orbit orbit-two"></div>
+        <button
+          class="mobile-menu"
+          id="mobileMenu"
+          type="button"
+          aria-label="Open navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </header>
 
-          <div class="hero-blob">
-            <div class="blob-highlight"></div>
-            <span>take it<br>easy ♡</span>
-          </div>
+      <!-- Home -->
+      <section class="hero-section" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow reveal">WELCOME TO YOUR LITTLE ESCAPE</p>
 
-          <div class="floating-star star-one">✳</div>
-          <div class="floating-star star-two">✦</div>
-          <div class="floating-dot dot-one"></div>
-          <div class="floating-dot dot-two"></div>
+          <h1 class="hero-title reveal">
+            A softer place<br />
+            for a <em>busy mind.</em>
+          </h1>
 
-          <div class="art-caption">
+          <p class="hero-description reveal">
+            When everything feels a little too much, take a moment
+            to slow down. Explore, breathe, and find your own rhythm.
+          </p>
+
+          <a href="#explore" class="primary-button reveal">
+            <span>Find your space</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <p class="hero-footnote reveal">No pressure. No expectations.</p>
+        </div>
+
+        <!-- Interactive hero orb -->
+        <div class="hero-art reveal" id="heroArt">
+          <div class="orb orbit-one"></div>
+          <div class="orb orbit-two"></div>
+
+          <button
+            class="hero-orb"
+            id="heroOrb"
+            type="button"
+            aria-label="Touch the soft orb"
+          >
+            <span class="orb-shine"></span>
+            <span class="orb-message" id="orbMessage">
+              take it<br />easy ♡
+            </span>
+            <span class="orb-ripple"></span>
+          </button>
+
+          <span class="floating-star star-one" aria-hidden="true">✳</span>
+          <span class="floating-star star-two" aria-hidden="true">✦</span>
+          <span class="floating-dot dot-one" aria-hidden="true"></span>
+          <span class="floating-dot dot-two" aria-hidden="true"></span>
+
+          <div class="hero-art-caption">
             <span>01 / 03</span>
             <span>A LITTLE MOMENT FOR YOU</span>
           </div>
         </div>
-      </div>
 
-      <div class="hero-bottom">
-        <span>SCROLL TO EXPLORE</span>
-        <span class="scroll-arrow">↓</span>
-        <span>MADE FOR SLOW MOMENTS</span>
-      </div>
-    </section>
+        <div class="hero-bottom">
+          <span>SCROLL TO EXPLORE</span>
+          <a href="#explore" class="scroll-indicator" aria-label="Scroll to explore">
+            ↓
+          </a>
+          <span>MADE FOR SLOW MOMENTS</span>
+        </div>
+      </section>
 
-    <!-- Introduction -->
-    <section class="intro-section reveal">
-      <div class="intro-number">01 — A LITTLE PAUSE</div>
-
-      <div class="intro-content">
-        <h2>
-          Sometimes you don't<br>
-          need more stimulation.<br>
-          You need <em>less.</em>
-        </h2>
-
-        <p>
-          Too many thoughts, too many tabs open,
-          too many things asking for your attention.
-          Soft Space is a small interactive corner
-          where you can pause without having to
-          accomplish anything.
-        </p>
-      </div>
-
-      <div class="intro-decoration">♡</div>
-    </section>
-
-    <!-- Explore -->
-    <section class="explore-section" id="explore">
-      <div class="section-top reveal">
-        <div>
-          <p class="eyebrow">02 — CHOOSE YOUR EXPERIENCE</p>
-          <h2>What do you need<br>right now?</h2>
+      <!-- Explore -->
+      <section class="explore-section section-pad" id="explore">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow">01 — A LITTLE PAUSE</p>
+            <h2>What do you need<br />right now?</h2>
+          </div>
+          <p class="section-side-note">
+            Pick a feeling.<br />
+            There is no wrong place to start.
+          </p>
         </div>
 
-        <p class="section-description">
-          There is no right way to reset.
-          Just choose what feels comfortable.
-        </p>
-      </div>
+        <div class="mode-grid">
+          <button class="mode-card focus-card reveal" data-mode="focus" type="button">
+            <span class="mode-number">01</span>
+            <span class="mode-visual focus-visual" aria-hidden="true">
+              <span class="focus-ring"></span>
+              <span class="focus-core"></span>
+            </span>
+            <span class="mode-card-bottom">
+              <span>
+                <strong>Find focus</strong>
+                <small>A little time for one thing</small>
+              </span>
+              <span class="mode-arrow">↗</span>
+            </span>
+          </button>
 
-      <div class="mode-grid">
+          <button class="mode-card breathe-card reveal" data-mode="breathe" type="button">
+            <span class="mode-number">02</span>
+            <span class="mode-visual breathe-visual" aria-hidden="true">
+              <span class="breathe-ring"></span>
+              <span class="breathe-core"></span>
+            </span>
+            <span class="mode-card-bottom">
+              <span>
+                <strong>Take a breath</strong>
+                <small>Follow a softer rhythm</small>
+              </span>
+              <span class="mode-arrow">↗</span>
+            </span>
+          </button>
 
-        <article class="mode-card focus-card reveal">
-          <div class="card-top">
-            <span>01 / FOCUS</span>
-            <span class="card-symbol">✳</span>
-          </div>
-
-          <div class="card-art focus-art">
-            <div class="focus-mini-orb"></div>
-            <div class="mini-orbit"></div>
-          </div>
-
-          <div class="card-bottom">
-            <h3>Find your focus.</h3>
-            <p>Give your attention one little place to land.</p>
-
-            <button class="card-button" data-mode="focus">
-              Enter focus <span>↗</span>
-            </button>
-          </div>
-        </article>
-
-        <article class="mode-card breathe-card reveal">
-          <div class="card-top">
-            <span>02 / BREATHE</span>
-            <span class="card-symbol">○</span>
-          </div>
-
-          <div class="card-art breathe-art">
-            <div class="breathe-mini-orb"></div>
-            <div class="breathe-ripple"></div>
-          </div>
-
-          <div class="card-bottom">
-            <h3>Take a breath.</h3>
-            <p>Follow a gentle rhythm and take your time.</p>
-
-            <button class="card-button" data-mode="breathe">
-              Enter breathing <span>↗</span>
-            </button>
-          </div>
-        </article>
-
-        <article class="mode-card ground-card reveal">
-          <div class="card-top">
-            <span>03 / GROUND</span>
-            <span class="card-symbol">♡</span>
-          </div>
-
-          <div class="card-art ground-art">
-            <div class="mini-jelly jelly-one"></div>
-            <div class="mini-jelly jelly-two"></div>
-            <div class="mini-jelly jelly-three"></div>
-          </div>
-
-          <div class="card-bottom">
-            <h3>Feel something soft.</h3>
-            <p>Squish, squeeze, and explore little textures.</p>
-
-            <button class="card-button" data-mode="ground">
-              Enter playground <span>↗</span>
-            </button>
-          </div>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- Interactive space -->
-    <section class="experience-section" id="experience">
-      <div class="experience-heading reveal">
-        <p class="eyebrow">03 — YOUR PERSONAL SPACE</p>
-        <h2>A moment, just for you.</h2>
-        <p>
-          Choose an experience above or explore one here.
-          You can pause or leave whenever you want.
-        </p>
-      </div>
-
-      <div class="experience-box" id="playArea">
-        <div class="experience-top">
-          <span class="experience-status">
-            <i></i> YOUR SPACE IS READY
-          </span>
-
-          <button class="reset-btn" id="resetSpace">
-            ↺ Reset space
+          <button class="mode-card play-card reveal" data-mode="ground" type="button">
+            <span class="mode-number">03</span>
+            <span class="mode-visual play-visual" aria-hidden="true">
+              <span class="mini-blob blob-a"></span>
+              <span class="mini-blob blob-b"></span>
+              <span class="mini-blob blob-c"></span>
+            </span>
+            <span class="mode-card-bottom">
+              <span>
+                <strong>Just play</strong>
+                <small>Move things around</small>
+              </span>
+              <span class="mode-arrow">↗</span>
+            </span>
           </button>
         </div>
+      </section>
 
-        <div class="experience-content">
-          <h3 id="stageTitle">Welcome to your little space.</h3>
-
-          <p id="stageText">
-            Select an activity above to begin your sensory reset.
+      <!-- Playground / My Space -->
+      <section class="space-section section-pad" id="my-space">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow">02 — YOUR OWN LITTLE WORLD</p>
+            <h2>Stay a little.<br /><em>Move a little.</em></h2>
+          </div>
+          <p class="section-side-note">
+            Nothing to get right.<br />
+            Just see what happens.
           </p>
+        </div>
 
-          <div class="stage" id="stage" aria-live="polite">
-            <div class="welcome-cloud">☁</div>
+        <div class="playground reveal" id="playArea">
+          <div class="playground-top">
+            <div>
+              <span class="playground-status">
+                <span class="status-dot"></span>
+                YOUR PLAYGROUND
+              </span>
+              <h3 id="stageTitle">A tiny place to wander</h3>
+              <p id="stageText">Touch, drag, or give these little shapes a nudge.</p>
+            </div>
+
+            <button class="text-button" id="resetSpace" type="button">
+              reset space ↺
+            </button>
           </div>
 
-          <div class="controls" id="controls"></div>
+          <!-- Default scene is visible immediately -->
+          <div class="playground-stage" id="stage" data-mode="ground">
+            <div class="stage-decoration stage-cloud" aria-hidden="true">☁</div>
+            <div class="stage-decoration stage-spark" aria-hidden="true">✳</div>
+
+            <button class="jelly jelly-lilac" type="button" aria-label="Squish the lilac jelly">
+              <span></span>
+            </button>
+            <button class="jelly jelly-peach" type="button" aria-label="Squish the peach jelly">
+              <span></span>
+            </button>
+            <button class="jelly jelly-green" type="button" aria-label="Squish the green jelly">
+              <span></span>
+            </button>
+
+            <div class="stage-hint" id="stageHint">
+              <span>✦</span> give something a little squeeze
+            </div>
+          </div>
+
+          <!-- JS inserts controls for selected mode -->
+          <div class="playground-controls" id="controls">
+            <div class="control-intro">
+              <span class="control-label">A SMALL REMINDER</span>
+              <p>Play at your own pace.</p>
+            </div>
+            <button class="soft-button" id="shuffleJellies" type="button">
+              shuffle shapes ↗
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Thought behind it -->
+      <section class="thought-section section-pad" id="thought">
+        <div class="thought-visual reveal">
+          <div class="thought-orbit orbit-a"></div>
+          <div class="thought-orbit orbit-b"></div>
+          <div class="thought-blob">
+            <span>✦</span>
+          </div>
+          <span class="thought-spark spark-a">✳</span>
+          <span class="thought-spark spark-b">♡</span>
         </div>
 
-        <div class="experience-bottom">
-          <span>TAKE YOUR TIME</span>
-          <span>THERE IS NO RUSH ♡</span>
+        <div class="thought-copy reveal">
+          <p class="eyebrow">03 — THE THOUGHT BEHIND IT</p>
+          <h2>Not everything<br />needs <em>your attention.</em></h2>
+          <p>
+            Soft Space is a small interactive environment for moments
+            when the world feels a little too loud. It invites you to
+            pause through movement, sound, and simple playful actions.
+          </p>
+          <a href="#about" class="text-link">
+            a little more about this space <span>↗</span>
+          </a>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- About -->
-    <section class="about-section reveal" id="about">
-      <div class="about-art" aria-hidden="true">
-        <div class="about-circle circle-a"></div>
-        <div class="about-circle circle-b"></div>
-        <div class="about-circle circle-c"></div>
-        <div class="about-art-text">soft<br>is enough.</div>
-      </div>
+      <!-- A little pause -->
+      <section class="pause-section section-pad" id="pause">
+        <div class="pause-card reveal">
+          <div class="pause-copy">
+            <p class="eyebrow">04 — A LITTLE PAUSE</p>
+            <h2>Let your shoulders<br /><em>drop a little.</em></h2>
+            <p>Stay here for a few seconds. You can leave whenever you want.</p>
+            <button class="primary-button pause-button" id="pauseButton" type="button">
+              <span>Take a pause</span>
+              <span class="button-arrow">↗</span>
+            </button>
+          </div>
 
-      <div class="about-copy">
-        <p class="eyebrow">04 — THE THOUGHT BEHIND IT</p>
+          <div class="pause-art" id="pauseArt">
+            <div class="pause-halo halo-one"></div>
+            <div class="pause-halo halo-two"></div>
+            <div class="pause-heart" id="pauseHeart">♡</div>
+            <span class="pause-star">✦</span>
+            <span class="pause-message" id="pauseMessage">you are here.</span>
+          </div>
+        </div>
+      </section>
 
-        <h2>
-          You deserve<br>
-          a little room<br>
-          to <em>just be.</em>
-        </h2>
+      <!-- About -->
+      <section class="about-section section-pad" id="about">
+        <div class="about-top reveal">
+          <p class="eyebrow">05 — A NOTE FROM THE MAKER</p>
+          <h2>A small space<br />for <em>being human.</em></h2>
+        </div>
 
-        <p>
-          Soft Space was created around a simple idea:
-          digital experiences don't always need to demand
-          our attention. Sometimes, an interface can offer
-          a moment of calm, playful exploration, and choice.
-        </p>
+        <div class="about-content">
+          <div class="about-stamp reveal" aria-hidden="true">
+            <span>made with</span>
+            <strong>♡</strong>
+            <span>softness</span>
+          </div>
 
-        <p>
-          Whether you want to focus on one thing,
-          follow a breathing rhythm, or simply play
-          with something squishy, this space is yours.
-        </p>
+          <div class="about-text reveal">
+            <p>
+              This project explores how an interface can communicate
+              through feeling, not just information.
+            </p>
+            <p>
+              Instead of asking you to complete a task, Soft Space
+              offers small interactions that respond to your presence.
+              A shape stretches. A circle expands. A moment becomes yours.
+            </p>
+            <span class="about-signature">— Kartika Kumala</span>
+          </div>
+        </div>
+      </section>
 
-        <span class="about-signature">
-          A little kindness, from Soft Space ♡
-        </span>
-      </div>
-    </section>
+      <!-- Closing -->
+      <section class="closing-section" id="closing">
+        <div class="closing-orb" aria-hidden="true">
+          <span>♡</span>
+        </div>
+        <p class="eyebrow reveal">THANK YOU FOR BEING HERE</p>
+        <h2 class="reveal">Take the softness<br /><em>with you.</em></h2>
+        <a href="#home" class="closing-link reveal">
+          back to the beginning ↑
+        </a>
+      </section>
 
-    <!-- Closing -->
-    <section class="closing-section reveal">
-      <span class="closing-star">✳</span>
-
-      <p class="eyebrow">A LITTLE NOTE BEFORE YOU GO</p>
-
-      <h2>
-        You don't have<br>
-        to figure it all out<br>
-        <em>right now.</em>
-      </h2>
-
-      <p>One breath. One moment. One thing at a time.</p>
-
-      <a href="#home" class="closing-button">
-        Back to your space ↑
-      </a>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-      <a href="#home" class="footer-logo">soft<span>.</span>space</a>
-
-      <p class="footer-message">
-        A little space to slow down, reset, and just be.
-      </p>
-
-      <div class="footer-divider"></div>
-
-      <div class="footer-bottom">
-        <span>© 2026 SOFT SPACE</span>
-
-        <span class="footer-author">
-          KARTIKA KUMALA
-          <span>CCT360 · INTERACTIVE SPACES</span>
-        </span>
-
+      <!-- Footer -->
+      <footer class="site-footer">
+        <span>SOFT SPACE © 2026</span>
+        <span>MADE FOR SLOW MOMENTS</span>
         <a href="#home">BACK TO TOP ↑</a>
-      </div>
-    </footer>
+      </footer>
 
-  </main>
+    </main>
+  </div>
 
   <script src="script.js"></script>
 </body>
