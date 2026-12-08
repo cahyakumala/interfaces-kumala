@@ -26,14 +26,36 @@ document.addEventListener("DOMContentLoaded", () => {
   const mobileMenu = $("#mobileMenu");
   const navLinks = $$(".nav-link");
 
+  function closeMobileMenu() {
+    document.body.classList.remove("menu-open");
+    mobileMenu?.setAttribute("aria-expanded", "false");
+    mobileMenu?.setAttribute("aria-label", "Open navigation");
+  }
+
   mobileMenu?.addEventListener("click", () => {
-    document.body.classList.toggle("menu-open");
+    const isOpen = document.body.classList.toggle("menu-open");
+
+    mobileMenu.setAttribute("aria-expanded", String(isOpen));
+    mobileMenu.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation" : "Open navigation"
+    );
   });
 
   navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      document.body.classList.remove("menu-open");
-    });
+    link.addEventListener("click", closeMobileMenu);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (
+      document.body.classList.contains("menu-open") &&
+      sidebar &&
+      mobileMenu &&
+      !sidebar.contains(event.target) &&
+      !mobileMenu.contains(event.target)
+    ) {
+      closeMobileMenu();
+    }
   });
 
   const sections = $$("main section[id]");
@@ -122,10 +144,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let nextIndex = Math.floor(Math.random() * reminders.length);
 
-    if (reminders.length > 1) {
-      while (nextIndex === lastReminderIndex) {
-        nextIndex = Math.floor(Math.random() * reminders.length);
-      }
+    while (
+      reminders.length > 1 &&
+      nextIndex === lastReminderIndex
+    ) {
+      nextIndex = Math.floor(Math.random() * reminders.length);
     }
 
     lastReminderIndex = nextIndex;
@@ -144,7 +167,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function applyTheme(isDark) {
     document.body.classList.toggle("dark-mode", isDark);
-    document.body.classList.toggle("dark-theme", isDark);
 
     if (themeIcon) {
       themeIcon.textContent = isDark ? "☀" : "☾";
@@ -211,6 +233,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let currentMode = "ground";
 
+  function renderModeControls() {
+    if (currentMode === "breathe") {
+      renderBreathingControls();
+    } else if (currentMode === "focus") {
+      renderFocusControls();
+    } else {
+      renderGroundControls();
+    }
+  }
+
   function setMode(mode, scrollToStage = false) {
     if (!modeContent[mode]) return;
 
@@ -238,7 +270,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     stopBreathing();
     pauseTimer();
-
     renderModeControls();
 
     if (scrollToStage) {
@@ -274,6 +305,9 @@ document.addEventListener("DOMContentLoaded", () => {
     stageJellies.forEach((jelly) => {
       jelly.style.left = "";
       jelly.style.top = "";
+      jelly.style.right = "";
+      jelly.style.bottom = "";
+      jelly.style.position = "";
       jelly.style.transform = "";
       jelly.style.zIndex = "";
       jelly.classList.remove("dragging", "squished");
@@ -366,38 +400,25 @@ document.addEventListener("DOMContentLoaded", () => {
       pointerId = null;
 
       jelly.classList.remove("dragging");
-
       jelly.style.transform = "";
 
-      if (moved) {
+      jelly.classList.remove("squished");
+
+      requestAnimationFrame(() => {
+        jelly.classList.add("squished");
+      });
+
+      window.setTimeout(() => {
         jelly.classList.remove("squished");
-
-        requestAnimationFrame(() => {
-          jelly.classList.add("squished");
-        });
-
-        window.setTimeout(() => {
-          jelly.classList.remove("squished");
-        }, 450);
-      }
-
-      if (!moved) {
-        jelly.classList.remove("squished");
-
-        requestAnimationFrame(() => {
-          jelly.classList.add("squished");
-        });
-
-        window.setTimeout(() => {
-          jelly.classList.remove("squished");
-        }, 450);
-      }
+      }, 450);
     }
 
     jelly.addEventListener("pointerup", releaseJelly);
     jelly.addEventListener("pointercancel", releaseJelly);
+
     jelly.addEventListener("lostpointercapture", () => {
       dragging = false;
+      pointerId = null;
       jelly.classList.remove("dragging");
       jelly.style.transform = "";
     });
@@ -411,10 +432,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <p class="control-prompt" id="groundPrompt">
           ${groundingPrompts[0]}
         </p>
-        <button class="control-button primary" id="nextGroundPrompt">
+        <button class="control-button primary" id="nextGroundPrompt" type="button">
           A little more
         </button>
-        <button class="control-button" id="resetJellies">
+        <button class="control-button" id="resetJellies" type="button">
           Reset shapes
         </button>
       </div>
@@ -455,6 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (phaseTime < inhaleDuration) {
       if (breathPhase) breathPhase.textContent = "Breathe in";
+
       if (breathCount) {
         breathCount.textContent = String(
           inhaleDuration - Math.floor(phaseTime)
@@ -462,6 +484,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } else {
       if (breathPhase) breathPhase.textContent = "Breathe out";
+
       if (breathCount) {
         breathCount.textContent = String(
           breathCycle - Math.floor(phaseTime)
@@ -514,19 +537,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (breathCircle) {
       breathCircle.style.animationPlayState = "paused";
+      breathCircle.style.animation = "none";
+
+      // Restart the CSS animation from its beginning.
+      void breathCircle.offsetWidth;
+      breathCircle.style.animation = "";
     }
 
     if (breathPhase) breathPhase.textContent = "Ready";
-    if (breathCount) breathCount.textContent = "—";
+    if (breathCount) breathCount.textContent = "Follow the circle";
   }
 
   function renderBreathingControls() {
     controls.innerHTML = `
       <div class="breathing-controls">
-        <button class="control-button primary" id="breathToggle">
+        <button class="control-button primary" id="breathToggle" type="button">
           Start breathing
         </button>
-        <button class="control-button" id="breathReset">
+        <button class="control-button" id="breathReset" type="button">
           Start over
         </button>
       </div>
@@ -595,17 +623,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (toggle) {
       toggle.textContent = timerRunning
         ? "Pause timer"
-        : "Start focus";
+        : timerRemaining <= 0
+          ? "Start again"
+          : "Start focus";
     }
   }
 
   function setTimerDuration(minutes) {
     pauseTimer();
 
-    timerDuration = Math.max(
-      1,
-      Math.min(180, Number(minutes) || 25)
-    ) * 60;
+    timerDuration =
+      Math.max(1, Math.min(180, Number(minutes) || 25)) * 60;
 
     timerRemaining = timerDuration;
 
@@ -687,10 +715,10 @@ document.addEventListener("DOMContentLoaded", () => {
     controls.innerHTML = `
       <div class="focus-controls">
         <div class="timer-presets">
-          <button class="control-button timer-preset" data-minutes="5">5 min</button>
-          <button class="control-button timer-preset" data-minutes="10">10 min</button>
-          <button class="control-button timer-preset" data-minutes="15">15 min</button>
-          <button class="control-button timer-preset" data-minutes="25">25 min</button>
+          <button class="control-button timer-preset" data-minutes="5" type="button">5 min</button>
+          <button class="control-button timer-preset" data-minutes="10" type="button">10 min</button>
+          <button class="control-button timer-preset" data-minutes="15" type="button">15 min</button>
+          <button class="control-button timer-preset" data-minutes="25" type="button">25 min</button>
         </div>
 
         <div class="timer-custom">
@@ -703,14 +731,14 @@ document.addEventListener("DOMContentLoaded", () => {
             max="180"
             value="${Math.round(timerDuration / 60)}"
           >
-          <button class="control-button" id="setCustomTimer">Set</button>
+          <button class="control-button" id="setCustomTimer" type="button">Set</button>
         </div>
 
         <div class="timer-actions">
-          <button class="control-button primary" id="timerToggle">
+          <button class="control-button primary" id="timerToggle" type="button">
             ${timerRunning ? "Pause timer" : "Start focus"}
           </button>
-          <button class="control-button" id="timerReset">
+          <button class="control-button" id="timerReset" type="button">
             Reset
           </button>
         </div>
@@ -731,10 +759,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     $("#setCustomTimer")?.addEventListener("click", () => {
-      const value = Number($("#customMinutes")?.value);
+      const input = $("#customMinutes");
+      const value = Number(input?.value);
 
       if (!Number.isFinite(value) || value < 1 || value > 180) {
-        const input = $("#customMinutes");
         if (input) {
           input.setCustomValidity("Choose between 1 and 180 minutes.");
           input.reportValidity();
@@ -777,19 +805,14 @@ document.addEventListener("DOMContentLoaded", () => {
   let ambienceSources = [];
   let ambiencePlaying = false;
   let ambienceType = ambienceSelect?.value || "rain";
-  let ambienceLevel = Number(ambienceVolume?.value || 0.25);
+  let ambienceLevel = Number(ambienceVolume?.value ?? 0.25);
 
   function updateAmbienceButton() {
-    if (ambienceToggle) {
-      ambienceToggle.textContent = ambiencePlaying
-        ? "Pause ambience"
-        : "Play ambience";
-    }
-
+    // Keep the existing icon and label spans intact.
     if (ambienceLabel) {
       ambienceLabel.textContent = ambiencePlaying
         ? "Playing"
-        : "Paused";
+        : "Play ambience";
     }
 
     if (ambienceIcon) {
@@ -826,6 +849,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function createNoiseSource(type) {
     const sampleRate = audioContext.sampleRate;
     const bufferSize = sampleRate * 3;
+
     const buffer = audioContext.createBuffer(
       1,
       bufferSize,
@@ -876,7 +900,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function clearAmbienceSources() {
     ambienceSources.forEach((node) => {
       try {
-        if (node.stop) node.stop();
+        if (typeof node.stop === "function") {
+          node.stop();
+        }
       } catch (error) {
         // The source may already be stopped.
       }
@@ -904,7 +930,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     clearAmbienceSources();
-
     createNoiseSource(ambienceType);
 
     masterGain.gain.cancelScheduledValues(audioContext.currentTime);
@@ -1000,6 +1025,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  pauseHeart?.addEventListener("click", () => {
+    pauseHeart.classList.remove("heart-beat");
+
+    requestAnimationFrame(() => {
+      pauseHeart.classList.add("heart-beat");
+    });
+  });
+
   // =========================================
   // RESET STAGE
   // =========================================
@@ -1020,7 +1053,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // INITIALIZE
   // =========================================
 
-  renderGroundControls();
   resetJellies();
   updateTimerDisplay();
   setMode("ground", false);
