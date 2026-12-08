@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
   // =========================================
   // SOFT SPACE — INTERACTIVE SCRIPT
@@ -26,36 +25,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const mobileMenu = $("#mobileMenu");
   const navLinks = $$(".nav-link");
 
-  function closeMobileMenu() {
-    document.body.classList.remove("menu-open");
-    mobileMenu?.setAttribute("aria-expanded", "false");
-    mobileMenu?.setAttribute("aria-label", "Open navigation");
-  }
-
   mobileMenu?.addEventListener("click", () => {
-    const isOpen = document.body.classList.toggle("menu-open");
-
-    mobileMenu.setAttribute("aria-expanded", String(isOpen));
-    mobileMenu.setAttribute(
-      "aria-label",
-      isOpen ? "Close navigation" : "Open navigation"
-    );
+    document.body.classList.toggle("menu-open");
   });
 
   navLinks.forEach((link) => {
-    link.addEventListener("click", closeMobileMenu);
-  });
-
-  document.addEventListener("click", (event) => {
-    if (
-      document.body.classList.contains("menu-open") &&
-      sidebar &&
-      mobileMenu &&
-      !sidebar.contains(event.target) &&
-      !mobileMenu.contains(event.target)
-    ) {
-      closeMobileMenu();
-    }
+    link.addEventListener("click", () => {
+      document.body.classList.remove("menu-open");
+    });
   });
 
   const sections = $$("main section[id]");
@@ -144,11 +121,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let nextIndex = Math.floor(Math.random() * reminders.length);
 
-    while (
-      reminders.length > 1 &&
-      nextIndex === lastReminderIndex
-    ) {
-      nextIndex = Math.floor(Math.random() * reminders.length);
+    if (reminders.length > 1) {
+      while (nextIndex === lastReminderIndex) {
+        nextIndex = Math.floor(Math.random() * reminders.length);
+      }
     }
 
     lastReminderIndex = nextIndex;
@@ -167,6 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function applyTheme(isDark) {
     document.body.classList.toggle("dark-mode", isDark);
+    document.body.classList.toggle("dark-theme", isDark);
 
     if (themeIcon) {
       themeIcon.textContent = isDark ? "☀" : "☾";
@@ -233,16 +210,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let currentMode = "ground";
 
-  function renderModeControls() {
-    if (currentMode === "breathe") {
-      renderBreathingControls();
-    } else if (currentMode === "focus") {
-      renderFocusControls();
-    } else {
-      renderGroundControls();
-    }
-  }
-
   function setMode(mode, scrollToStage = false) {
     if (!modeContent[mode]) return;
 
@@ -270,6 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     stopBreathing();
     pauseTimer();
+
     renderModeControls();
 
     if (scrollToStage) {
@@ -305,9 +273,6 @@ document.addEventListener("DOMContentLoaded", () => {
     stageJellies.forEach((jelly) => {
       jelly.style.left = "";
       jelly.style.top = "";
-      jelly.style.right = "";
-      jelly.style.bottom = "";
-      jelly.style.position = "";
       jelly.style.transform = "";
       jelly.style.zIndex = "";
       jelly.classList.remove("dragging", "squished");
@@ -382,15 +347,6 @@ document.addEventListener("DOMContentLoaded", () => {
         0,
         Math.min(maxTop, initialTop + deltaY)
       );
-
-      jelly.style.left = `${nextLeft}px`;
-      jelly.style.top = `${nextTop}px`;
-
-      const stretchX = Math.max(-8, Math.min(8, deltaX * 0.04));
-      const stretchY = Math.max(-8, Math.min(8, deltaY * 0.04));
-
-      jelly.style.transform =
-        `rotate(${stretchX}deg) scale(${1 + Math.abs(stretchY) * 0.008}, ${1 - Math.abs(stretchY) * 0.008})`;
     });
 
     function releaseJelly(event) {
@@ -418,7 +374,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     jelly.addEventListener("lostpointercapture", () => {
       dragging = false;
-      pointerId = null;
       jelly.classList.remove("dragging");
       jelly.style.transform = "";
     });
@@ -432,10 +387,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <p class="control-prompt" id="groundPrompt">
           ${groundingPrompts[0]}
         </p>
-        <button class="control-button primary" id="nextGroundPrompt" type="button">
+        <button class="control-button primary" id="nextGroundPrompt">
           A little more
         </button>
-        <button class="control-button" id="resetJellies" type="button">
+        <button class="control-button" id="resetJellies">
           Reset shapes
         </button>
       </div>
@@ -468,35 +423,58 @@ document.addEventListener("DOMContentLoaded", () => {
   let breathStarted = false;
   let breathElapsed = 0;
 
-  const breathCycle = 10;
   const inhaleDuration = 4;
+  const exhaleDuration = 6;
+  const breathCycle = inhaleDuration + exhaleDuration;
 
   function updateBreathingDisplay() {
     const phaseTime = breathElapsed % breathCycle;
+    const isInhaling = phaseTime < inhaleDuration;
 
-    if (phaseTime < inhaleDuration) {
-      if (breathPhase) breathPhase.textContent = "Breathe in";
+    const phaseDuration = isInhaling
+      ? inhaleDuration
+      : exhaleDuration;
 
-      if (breathCount) {
-        breathCount.textContent = String(
-          inhaleDuration - Math.floor(phaseTime)
-        );
-      }
-    } else {
-      if (breathPhase) breathPhase.textContent = "Breathe out";
+    const phaseElapsed = isInhaling
+      ? phaseTime
+      : phaseTime - inhaleDuration;
 
-      if (breathCount) {
-        breathCount.textContent = String(
-          breathCycle - Math.floor(phaseTime)
-        );
-      }
+    const remaining = Math.max(
+      1,
+      phaseDuration - Math.floor(phaseElapsed)
+    );
+
+    const phaseName = isInhaling
+      ? "Breathe in"
+      : "Breathe out";
+
+    if (breathPhase) {
+      breathPhase.textContent = phaseName;
+      breathPhase.dataset.phase = isInhaling ? "in" : "out";
     }
+
+    if (breathCount) {
+      breathCount.textContent = String(remaining);
+    }
+
+    stage.dataset.breathPhase = isInhaling ? "in" : "out";
+  }
+
+  function resetBreathAnimation() {
+    if (!breathCircle) return;
+
+    breathCircle.style.animation = "none";
+    void breathCircle.offsetWidth;
+    breathCircle.style.animation = "";
+    breathCircle.style.animationPlayState =
+      breathStarted ? "running" : "paused";
   }
 
   function startBreathing() {
     if (breathStarted) return;
 
     breathStarted = true;
+    stage.classList.add("breathing-active");
 
     if (breathCircle) {
       breathCircle.style.animationPlayState = "running";
@@ -532,27 +510,40 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function stopBreathing() {
-    pauseBreathing();
+    if (breathingInterval) {
+      clearInterval(breathingInterval);
+      breathingInterval = null;
+    }
+
+    breathStarted = false;
     breathElapsed = 0;
+
+    stage.classList.remove("breathing-active");
+    delete stage.dataset.breathPhase;
 
     if (breathCircle) {
       breathCircle.style.animationPlayState = "paused";
-      breathCircle.style.animation = "none";
-
-      // Restart the CSS animation from its beginning.
-      void breathCircle.offsetWidth;
-      breathCircle.style.animation = "";
+      resetBreathAnimation();
     }
 
-    if (breathPhase) breathPhase.textContent = "Ready";
-    if (breathCount) breathCount.textContent = "Follow the circle";
+    if (breathPhase) {
+      breathPhase.textContent = "Ready";
+      breathPhase.dataset.phase = "ready";
+    }
+
+    if (breathCount) {
+      breathCount.textContent = "Follow the circle";
+    }
+
+    const button = $("#breathToggle");
+    if (button) button.textContent = "Start breathing";
   }
 
   function renderBreathingControls() {
     controls.innerHTML = `
       <div class="breathing-controls">
         <button class="control-button primary" id="breathToggle" type="button">
-          Start breathing
+          ${breathStarted ? "Pause breathing" : "Start breathing"}
         </button>
         <button class="control-button" id="breathReset" type="button">
           Start over
@@ -623,17 +614,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (toggle) {
       toggle.textContent = timerRunning
         ? "Pause timer"
-        : timerRemaining <= 0
-          ? "Start again"
-          : "Start focus";
+        : "Start focus";
     }
   }
 
   function setTimerDuration(minutes) {
     pauseTimer();
 
-    timerDuration =
-      Math.max(1, Math.min(180, Number(minutes) || 25)) * 60;
+    timerDuration = Math.max(
+      1,
+      Math.min(180, Number(minutes) || 25)
+    ) * 60;
 
     timerRemaining = timerDuration;
 
@@ -715,10 +706,10 @@ document.addEventListener("DOMContentLoaded", () => {
     controls.innerHTML = `
       <div class="focus-controls">
         <div class="timer-presets">
-          <button class="control-button timer-preset" data-minutes="5" type="button">5 min</button>
-          <button class="control-button timer-preset" data-minutes="10" type="button">10 min</button>
-          <button class="control-button timer-preset" data-minutes="15" type="button">15 min</button>
-          <button class="control-button timer-preset" data-minutes="25" type="button">25 min</button>
+          <button class="control-button timer-preset" data-minutes="5">5 min</button>
+          <button class="control-button timer-preset" data-minutes="10">10 min</button>
+          <button class="control-button timer-preset" data-minutes="15">15 min</button>
+          <button class="control-button timer-preset" data-minutes="25">25 min</button>
         </div>
 
         <div class="timer-custom">
@@ -731,14 +722,14 @@ document.addEventListener("DOMContentLoaded", () => {
             max="180"
             value="${Math.round(timerDuration / 60)}"
           >
-          <button class="control-button" id="setCustomTimer" type="button">Set</button>
+          <button class="control-button" id="setCustomTimer">Set</button>
         </div>
 
         <div class="timer-actions">
-          <button class="control-button primary" id="timerToggle" type="button">
+          <button class="control-button primary" id="timerToggle">
             ${timerRunning ? "Pause timer" : "Start focus"}
           </button>
-          <button class="control-button" id="timerReset" type="button">
+          <button class="control-button" id="timerReset">
             Reset
           </button>
         </div>
@@ -759,22 +750,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     $("#setCustomTimer")?.addEventListener("click", () => {
-      const input = $("#customMinutes");
-      const value = Number(input?.value);
+      const value = Number($("#customMinutes")?.value);
 
-      if (!Number.isFinite(value) || value < 1 || value > 180) {
-        if (input) {
-          input.setCustomValidity("Choose between 1 and 180 minutes.");
-          input.reportValidity();
-        }
-        return;
+      if (value >= 1 && value <= 180) {
+        setTimerDuration(value);
       }
-
-      setTimerDuration(value);
-    });
-
-    $("#customMinutes")?.addEventListener("input", (event) => {
-      event.target.setCustomValidity("");
     });
 
     $("#timerToggle")?.addEventListener("click", () => {
@@ -788,6 +768,20 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#timerReset")?.addEventListener("click", resetTimer);
 
     updateTimerDisplay();
+  }
+
+                            // =========================================
+  // MODE CONTROL RENDERER
+  // =========================================
+
+  function renderModeControls() {
+    if (currentMode === "breathe") {
+      renderBreathingControls();
+    } else if (currentMode === "focus") {
+      renderFocusControls();
+    } else {
+      renderGroundControls();
+    }
   }
 
   // =========================================
@@ -805,18 +799,17 @@ document.addEventListener("DOMContentLoaded", () => {
   let ambienceSources = [];
   let ambiencePlaying = false;
   let ambienceType = ambienceSelect?.value || "rain";
-  let ambienceLevel = Number(ambienceVolume?.value ?? 0.25);
+  let ambienceLevel = Number(ambienceVolume?.value || 0.25);
 
   function updateAmbienceButton() {
-    // Keep the existing icon and label spans intact.
     if (ambienceLabel) {
       ambienceLabel.textContent = ambiencePlaying
-        ? "Playing"
+        ? "Pause ambience"
         : "Play ambience";
     }
 
     if (ambienceIcon) {
-      ambienceIcon.textContent = ambiencePlaying ? "♫" : "♪";
+      ambienceIcon.textContent = ambiencePlaying ? "Ⅱ" : "▶";
     }
 
     ambienceToggle?.setAttribute(
@@ -835,10 +828,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (ambienceLabel) {
         ambienceLabel.textContent = "Audio unavailable";
       }
+
       return false;
     }
 
     audioContext = new AudioContextClass();
+
     masterGain = audioContext.createGain();
     masterGain.gain.value = 0;
     masterGain.connect(audioContext.destination);
@@ -882,6 +877,10 @@ document.addEventListener("DOMContentLoaded", () => {
       filter.frequency.value = 2200;
       filter.Q.value = 0.7;
       gain.gain.value = 0.25;
+    } else if (type === "noise") {
+      filter.type = "lowpass";
+      filter.frequency.value = 9000;
+      gain.gain.value = 0.22;
     } else {
       filter.type = "lowpass";
       filter.frequency.value = 900;
@@ -900,9 +899,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function clearAmbienceSources() {
     ambienceSources.forEach((node) => {
       try {
-        if (typeof node.stop === "function") {
-          node.stop();
-        }
+        if (node.stop) node.stop();
       } catch (error) {
         // The source may already be stopped.
       }
@@ -926,13 +923,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!ensureAudioContext()) return;
 
     if (audioContext.state === "suspended") {
-      audioContext.resume();
+      audioContext.resume().catch(() => {
+        if (ambienceLabel) {
+          ambienceLabel.textContent = "Tap play to enable audio";
+        }
+      });
     }
 
     clearAmbienceSources();
     createNoiseSource(ambienceType);
 
-    masterGain.gain.cancelScheduledValues(audioContext.currentTime);
+    masterGain.gain.cancelScheduledValues(
+      audioContext.currentTime
+    );
+
     masterGain.gain.setTargetAtTime(
       ambienceLevel,
       audioContext.currentTime,
@@ -947,7 +951,10 @@ document.addEventListener("DOMContentLoaded", () => {
     ambiencePlaying = false;
 
     if (masterGain && audioContext) {
-      masterGain.gain.cancelScheduledValues(audioContext.currentTime);
+      masterGain.gain.cancelScheduledValues(
+        audioContext.currentTime
+      );
+
       masterGain.gain.setTargetAtTime(
         0,
         audioContext.currentTime,
@@ -1025,14 +1032,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  pauseHeart?.addEventListener("click", () => {
-    pauseHeart.classList.remove("heart-beat");
-
-    requestAnimationFrame(() => {
-      pauseHeart.classList.add("heart-beat");
-    });
-  });
-
   // =========================================
   // RESET STAGE
   // =========================================
@@ -1053,7 +1052,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // INITIALIZE
   // =========================================
 
+  renderGroundControls();
   resetJellies();
   updateTimerDisplay();
+  stopBreathing();
   setMode("ground", false);
 });
