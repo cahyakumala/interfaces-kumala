@@ -24,6 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const stageText = $("#stageText");
   const stageHint = $("#stageHint");
   const resetSpace = $("#resetSpace");
+  const soundVisualizer = $("#soundVisualizer");
   const controls = $("#controls");
 
   const heroOrb = $("#heroOrb");
@@ -179,6 +180,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
     observedSections.forEach((section) => {
       sectionObserver.observe(section);
+    });
+  }
+
+  // ==========================================
+  // LIVING ENVIRONMENT — PARTICLES + RIPPLE
+  // ==========================================
+
+  if (stage) {
+    const particleLayer = document.createElement("div");
+    particleLayer.className = "ambient-particles";
+    particleLayer.setAttribute("aria-hidden", "true");
+
+    for (let i = 0; i < 18; i++) {
+      const particle = document.createElement("span");
+      particle.className = "ambient-particle";
+      particle.style.setProperty("--x", `${(i * 37 + 11) % 100}%`);
+      particle.style.setProperty("--y", `${(i * 53 + 7) % 100}%`);
+      particle.style.setProperty("--delay", `${(i % 7) * -1.7}s`);
+      particle.style.setProperty("--duration", `${9 + (i % 6) * 2}s`);
+      particleLayer.appendChild(particle);
+    }
+
+    stage.prepend(particleLayer);
+
+    stage.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("button, input, select, a, .breath-guide, .focus-guide")) return;
+
+      const bounds = stage.getBoundingClientRect();
+      const ripple = document.createElement("span");
+      ripple.className = "stage-ripple";
+      ripple.style.left = `${event.clientX - bounds.left}px`;
+      ripple.style.top = `${event.clientY - bounds.top}px`;
+      stage.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
     });
   }
 
@@ -794,6 +829,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!breathingActive || currentMode !== "breathe") return;
 
     const rhythm = breathingOptions[selectedBreathing];
+    if (stage) {
+      stage.dataset.breathPhase = phase;
+    }
 
     if (phase === "inhale") {
       breathingCycle++;
@@ -1104,10 +1142,45 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function playCompletionChime() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      const chimeContext = new AudioContextClass();
+      if (chimeContext.state === "suspended") chimeContext.resume();
+
+      const notes = [
+        { frequency: 659.25, start: 0, duration: 0.65 },
+        { frequency: 783.99, start: 0.22, duration: 0.75 },
+        { frequency: 987.77, start: 0.46, duration: 0.95 }
+      ];
+
+      notes.forEach((note) => {
+        const oscillator = chimeContext.createOscillator();
+        const gain = chimeContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = note.frequency;
+        gain.gain.setValueAtTime(0, chimeContext.currentTime + note.start);
+        gain.gain.linearRampToValueAtTime(0.12, chimeContext.currentTime + note.start + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.001, chimeContext.currentTime + note.start + note.duration);
+        oscillator.connect(gain);
+        gain.connect(chimeContext.destination);
+        oscillator.start(chimeContext.currentTime + note.start);
+        oscillator.stop(chimeContext.currentTime + note.start + note.duration + 0.05);
+      });
+
+      setTimeout(() => chimeContext.close().catch(() => {}), 2200);
+    } catch (error) {
+      // The timer still completes if audio is unavailable or blocked.
+    }
+  }
+
   function finishTimer() {
     stopTimer();
 
     timerRemaining = 0;
+    playCompletionChime();
 
     updateTimerDisplay();
     updateTimerRing();
@@ -1456,6 +1529,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     ambiencePlaying = true;
+    if (soundVisualizer) soundVisualizer.classList.add("is-playing");
 
     updateAmbienceButton();
   }
@@ -1474,6 +1548,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     ambiencePlaying = false;
+    if (soundVisualizer) soundVisualizer.classList.remove("is-playing");
 
     updateAmbienceButton();
   }
