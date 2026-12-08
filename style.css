@@ -1142,3 +1142,64 @@ body {
   .breath-rings { width:min(340px,78vw); height:min(340px,78vw); }
   .breath-circle { width:150px; height:150px; }
 }
+
+
+/* Compact viewport composition — keep the whole activity in view */
+.playground {
+  padding-top: clamp(42px, 5vh, 68px);
+  padding-bottom: clamp(42px, 5vh, 68px);
+}
+.playground-header {
+  align-items: center;
+  margin-bottom: 12px;
+}
+.playground-header .section-title {
+  font-size: clamp(38px, 4.2vw, 58px);
+  line-height: .94;
+}
+.playground-header .eyebrow { margin-bottom: 8px; }
+.stage {
+  height: clamp(300px, 42vh, 410px);
+  min-height: 0;
+  max-height: 410px;
+  aspect-ratio: auto;
+  border-radius: 26px;
+}
+.playground-controls {
+  padding: 0 0 12px;
+  align-items: center;
+}
+.sensory-tool-tabs { gap: 7px; }
+.sensory-tool-button { padding: 9px 15px !important; }
+.sensory-actions { gap: 4px; }
+.breath-rings {
+  width: min(330px, 42vh);
+  height: min(330px, 42vh);
+}
+.breath-circle {
+  width: min(156px, 20vh);
+  height: min(156px, 20vh);
+}
+.focus-ring-wrap { width: min(265px, 35vh); }
+.focus-center .timer-text { font-size: clamp(42px, 6vh, 58px); }
+.stage-hint { bottom: 14px; }
+
+@media(max-width:900px) {
+  .playground { padding-top: 48px; padding-bottom: 48px; }
+  .stage { height: clamp(300px, 46vh, 390px); }
+  .playground-header .section-title { font-size: clamp(36px, 5.5vw, 52px); }
+  .breath-rings { width: min(310px, 42vh); height: min(310px, 42vh); }
+}
+@media(max-width:650px) {
+  .playground { padding-top: 38px; padding-bottom: 42px; }
+  .playground-header { flex-direction:row; align-items:center; gap:10px; }
+  .playground-header .section-title { font-size: clamp(34px, 9vw, 46px); }
+  .stage { height: min(390px, 48svh); min-height: 290px; border-radius: 21px; }
+  .playground-controls { flex-direction:column; align-items:flex-start; gap:7px; padding-bottom:10px; }
+  .sensory-tool-tabs { width:100%; flex-wrap:nowrap; overflow-x:auto; padding:2px 0 7px; }
+  .sensory-tool-button { flex:0 0 auto; padding:9px 12px !important; }
+  .sensory-actions { margin:0; }
+  .breath-rings { width:min(290px, 74vw); height:min(290px, 74vw); }
+  .breath-circle { width:138px; height:138px; }
+  .focus-ring-wrap { width:min(240px, 65vw); }
+}
