@@ -1093,3 +1093,52 @@ body {
   .sensory-tool-button { padding:10px 13px !important; font-size:10px !important; }
   .sensory-canvas { touch-action:none; }
 }
+
+
+/* Better stage proportions: less empty height, more usable canvas */
+.playground { max-width: 100%; }
+.playground-header {
+  align-items: end;
+  margin-bottom: 18px;
+}
+.playground-header .section-copy { display:none; }
+.playground-controls {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding: 0 0 16px;
+  margin: 0;
+}
+.playground-controls:empty { display:none; }
+.sensory-tool-tabs { justify-content:flex-start; }
+.sensory-actions { justify-content:flex-end; width:auto; margin:0 0 0 auto; }
+.stage {
+  width:100%;
+  min-height:0;
+  height:clamp(470px, 53vw, 650px);
+  max-height:650px;
+  aspect-ratio: 16 / 9;
+  border-radius:30px;
+}
+.breath-rings {
+  width:min(440px, 58vw);
+  height:min(440px, 58vw);
+}
+.breath-circle { width: min(190px, 27vw); height:min(190px,27vw); }
+.breath-label { transform:translateY(0); }
+.stage[data-mode="breathe"] .stage-hint,
+.stage[data-mode="focus"] .stage-hint { bottom:20px; }
+@media(max-width:900px){
+  .stage { height:clamp(430px, 65vw, 570px); aspect-ratio:auto; }
+  .playground-controls { align-items:flex-start; flex-direction:column; }
+  .sensory-actions { margin:0; }
+  .breath-rings { width:min(390px,68vw); height:min(390px,68vw); }
+}
+@media(max-width:650px){
+  .stage { height:460px; min-height:460px; border-radius:23px; }
+  .playground-controls { padding-bottom:12px; }
+  .sensory-tool-tabs { justify-content:flex-start; }
+  .sensory-tool-button { padding:9px 12px !important; }
+  .breath-rings { width:min(340px,78vw); height:min(340px,78vw); }
+  .breath-circle { width:150px; height:150px; }
+}
