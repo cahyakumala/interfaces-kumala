@@ -550,3 +550,131 @@ body.dark-mode .stage { background: radial-gradient(ellipse at 50% 45%, rgba(81,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Living environment: ambient particles and touch ripples */
+.stage { isolation: isolate; }
+.ambient-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient-particle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(160, 139, 199, .42);
+  box-shadow: 0 0 14px rgba(183, 164, 220, .28);
+  animation: particleDrift var(--duration) ease-in-out var(--delay) infinite;
+}
+.ambient-particle:nth-child(3n) {
+  width: 3px;
+  height: 3px;
+  background: rgba(226, 177, 157, .55);
+}
+.ambient-particle:nth-child(4n) {
+  width: 7px;
+  height: 7px;
+  opacity: .55;
+}
+@keyframes particleDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(.7); opacity: .18; }
+  35% { transform: translate3d(13px, -22px, 0) scale(1.15); opacity: .8; }
+  70% { transform: translate3d(-10px, -38px, 0) scale(.85); opacity: .38; }
+}
+.stage-ripple {
+  position: absolute;
+  z-index: 8;
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(151, 128, 194, .65);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: rippleExpand 850ms cubic-bezier(.15,.65,.25,1) forwards;
+}
+@keyframes rippleExpand {
+  from { width: 12px; height: 12px; opacity: .85; }
+  to { width: 190px; height: 190px; opacity: 0; }
+}
+
+/* Breathing orbit: the small satellites respond to each breath phase */
+.breath-orbit {
+  position: absolute;
+  z-index: 2;
+  inset: 9px;
+  border: 1px solid rgba(160, 139, 199, .3);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 4s cubic-bezier(.42,0,.25,1), inset 4s cubic-bezier(.42,0,.25,1), opacity 1s ease;
+}
+.breath-orbit i {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d9b4a5;
+  box-shadow: 0 0 14px rgba(217,180,165,.5);
+  transform: translateX(-50%);
+}
+.orbit-two {
+  inset: 29px;
+  transform: rotate(125deg);
+  border-style: dashed;
+  opacity: .75;
+}
+.orbit-two i {
+  width: 6px;
+  height: 6px;
+  background: #a997d1;
+}
+.stage[data-breath-phase="inhale"] .orbit-one { inset: -2px; transform: rotate(35deg); }
+.stage[data-breath-phase="inhale"] .orbit-two { inset: 17px; transform: rotate(165deg); }
+.stage[data-breath-phase="exhale"] .orbit-one { inset: 24px; transform: rotate(-25deg); }
+.stage[data-breath-phase="exhale"] .orbit-two { inset: 42px; transform: rotate(95deg); }
+.stage[data-breath-phase="hold"] .orbit-one,
+.stage[data-breath-phase="hold"] .orbit-two { transform: rotate(180deg); }
+
+/* Soft sound visualizer */
+.sound-visualizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 25px;
+  margin: -2px 0;
+  opacity: .45;
+}
+.sound-visualizer span {
+  width: 3px;
+  height: 5px;
+  border-radius: 4px;
+  background: var(--accent-dark);
+  transform-origin: center;
+}
+.sound-visualizer.is-playing { opacity: 1; }
+.sound-visualizer.is-playing span {
+  animation: soundWave .75s ease-in-out infinite alternate;
+}
+.sound-visualizer span:nth-child(2n) { animation-delay: -.35s; }
+.sound-visualizer span:nth-child(3n) { animation-delay: -.55s; }
+@keyframes soundWave {
+  from { transform: scaleY(.55); }
+  to { transform: scaleY(3.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-particle,
+  .stage-ripple,
+  .sound-visualizer.is-playing span {
+    animation: none !important;
+  }
+  .breath-orbit { transition: none; }
+}
